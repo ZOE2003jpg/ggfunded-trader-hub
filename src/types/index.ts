@@ -6,14 +6,16 @@ export interface ChallengePlan {
   tagline: string;
   dailyDrawdownPct: number;
   maxDrawdownPct: number;
-  /** Fee in USD for the $5,000 account. Approved pricing. */
+  /** Fee in USD for the $5,000 account. Owner-approved pricing. */
   feeUsd5k: number;
 }
 
 export interface AccountSize {
   size: number;
-  /** false = not priced yet; shown as a placeholder and cannot be purchased. */
+  /** false = hidden from sale. */
   priced: boolean;
+  /** Fee in USD per plan for this size. The $5,000 size uses each plan's feeUsd5k instead. */
+  fees?: Record<PlanId, number>;
 }
 
 export interface ChallengeRules {
@@ -21,8 +23,16 @@ export interface ChallengeRules {
   phase1TargetPct: number;
   phase2TargetPct: number;
   minTradingDays: number;
-  /** null = not decided yet. */
+  /** null = no time limit. */
   maxTradingPeriodDays: number | null;
+  leverage: string;
+  newsTrading: boolean;
+  weekendHolding: boolean;
+  expertAdvisors: boolean;
+  consistencyRule: string;
+  rewardCycleDays: number;
+  rewardMethods: string;
+  platform: string;
   profitSplitTraderPct: number;
   dailyReset: string;
   drawdownBasis: string;

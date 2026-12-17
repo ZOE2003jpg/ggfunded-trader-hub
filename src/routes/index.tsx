@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/button";
 import { brand, instruments } from "@/config/brand";
 import { faqItems } from "@/data/faq";
 import { headlineSteps } from "@/data/steps";
+import { HeroChart } from "@/components/marketing/HeroChart";
 import { usd0 } from "@/lib/format";
+import { lowestFee as lowestFeeOf } from "@/lib/rules";
 import { pageHead } from "@/lib/seo";
 import { useAppState } from "@/store/app-state";
 
@@ -33,7 +35,8 @@ function Index() {
   const [size, setSize] = useState(5000);
   const [payLater, setPayLater] = useState(false);
   const r = config.rules;
-  const lowestFee = Math.min(...config.plans.map((p) => p.feeUsd5k));
+  const lowestFee = lowestFeeOf(config);
+  const largest = Math.max(...config.sizes.filter((s) => s.priced).map((s) => s.size));
   const startFee = usd0(config.payLater.activationFeeUsd);
   const maxDd = Math.max(...config.plans.map((p) => p.maxDrawdownPct));
 
@@ -42,6 +45,7 @@ function Index() {
       <section className="relative overflow-hidden">
         <div aria-hidden className="bg-hero absolute inset-0" />
         <div aria-hidden className="bg-grid absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_70%_30%,black,transparent_65%)]" />
+        <HeroChart className="absolute inset-x-0 top-24 h-[30rem] opacity-35 [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)] lg:top-20 lg:h-[40rem] lg:opacity-90 lg:[mask-image:linear-gradient(to_right,transparent_34%,black_74%)]" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-b from-transparent to-background" />
 
         <div className="container-page relative grid items-center gap-14 pb-16 pt-36 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)] lg:pb-24 lg:pt-48">
@@ -80,10 +84,10 @@ function Index() {
           {/* Product illustration: what a funded account looks like in the dashboard. */}
           <div aria-hidden className="relative mx-auto w-full max-w-md lg:ml-auto">
             <div className="absolute -inset-10 rounded-full bg-primary/25 blur-3xl" />
-            <div className="glass-card relative rounded-[2rem] p-6 sm:p-7">
+            <div className="glass-card hero-float relative rounded-[2rem] p-6 sm:p-7">
               <div className="flex items-center justify-between text-sm">
                 <span className="flex items-center gap-2 font-semibold">
-                  <span className="size-2 rounded-full bg-success" /> OMEGA $5K
+                  <span className="size-2 animate-pulse rounded-full bg-success" /> OMEGA $5K
                 </span>
                 <span className="rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success">Funded</span>
               </div>
@@ -114,7 +118,7 @@ function Index() {
             {[
               ["Challenge fee from", usd0(lowestFee)],
               ["Profit split", `${r.profitSplitTraderPct}%`],
-              ["Start today for", startFee],
+              ["Accounts up to", `$${largest / 1000}K`],
               ["Max loss up to", `${maxDd}%`],
             ].map(([k, v]) => (
               <div key={k} className="px-7 py-6">
@@ -128,7 +132,6 @@ function Index() {
 
       <Section id="accounts" eyebrow="Configure your challenge" title="Choose your account" description="Every target, drawdown and fee on screen before you spend anything.">
         <AccountConfigurator size={size} payLater={payLater} onSize={setSize} onPayLater={setPayLater} />
-        <p className="mt-5 text-center text-xs text-muted-foreground">Targets, trading days and profit split are a working draft and may change before final terms are published.</p>
       </Section>
 
       <Section eyebrow="How it works" title="Your skills, our risk" description="Trade with our capital and get paid real rewards." className="border-t border-border py-16 sm:py-24">
@@ -183,7 +186,6 @@ function Index() {
             );
           })}
         </div>
-        <p className="mt-5 text-center text-xs text-muted-foreground">Indicative list. The final instrument list will be published before launch.</p>
       </Section>
 
       <Section eyebrow="Why GGFUNDED" title="Why traders choose GGFUNDED" description="Built for traders who want clear rules and a fair shot." className="border-t border-border py-16 sm:py-24">

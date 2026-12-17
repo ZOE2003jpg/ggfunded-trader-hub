@@ -4,7 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { pct, sizeLabel, usd0 } from "@/lib/format";
-import { challengeFee, paymentBreakdown } from "@/lib/rules";
+import { allowed, challengeFee, paymentBreakdown, timeLimitLabel } from "@/lib/rules";
 import { cn } from "@/lib/utils";
 import { useAppState } from "@/store/app-state";
 import type { PlanId } from "@/types";
@@ -37,15 +37,17 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
     ["Max Daily Loss", `${pct(plan.dailyDrawdownPct, 0)} · ${money(plan.dailyDrawdownPct)}`],
     ["Max Loss", `${pct(plan.maxDrawdownPct, 0)} · ${money(plan.maxDrawdownPct)}`],
     ["Min Trading Days", `${r.minTradingDays} per phase`],
-    ["Time Limit", r.maxTradingPeriodDays === null ? "To be confirmed" : `${r.maxTradingPeriodDays} days`],
+    ["Time Limit", timeLimitLabel(config)],
+    ["Leverage", r.leverage],
   ];
   const fundedRules: [string, string][] = [
     ["Profit Split", `${r.profitSplitTraderPct}%`],
     ["Max Daily Loss", `${pct(plan.dailyDrawdownPct, 0)} · ${money(plan.dailyDrawdownPct)}`],
     ["Max Loss", `${pct(plan.maxDrawdownPct, 0)} · ${money(plan.maxDrawdownPct)}`],
-    ["Drawdown Type", `Static, from ${r.drawdownBasis.toLowerCase()}`],
+    ["Drawdown Type", "Static"],
+    ["Rewards", `Every ${r.rewardCycleDays} days`],
+    ["Consistency Rule", r.consistencyRule],
     ["Daily Reset", r.dailyReset],
-    ["Fee", "One-time"],
   ];
 
   return (
@@ -73,10 +75,10 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
             <div>
               <p className={label}>Account size</p>
               <div role="group" aria-label="Account size" className="mt-3 flex flex-wrap gap-2">
-                {config.sizes.map((s) => (
+                {config.sizes.filter((s) => s.priced).map((s) => (
                   <button key={s.size} type="button" aria-pressed={s.size === size} onClick={() => onSize(s.size)} className={cn(chip(s.size === size), "px-3.5 py-2.5")}>
                     <span className="block font-display font-bold">{sizeLabel(s.size)}</span>
-                    <span className={cn("block text-[10px] uppercase tracking-wider", s.priced ? "text-success" : "text-muted-foreground")}>{s.priced ? "Live" : "Soon"}</span>
+                    <span className="tabular block text-[11px] text-muted-foreground">{(() => { const f = challengeFee(config, plan.id, s.size); return f === null ? "—" : usd0(f); })()}</span>
                   </button>
                 ))}
               </div>
@@ -98,6 +100,22 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
               </div>
             </div>
           </div>
+
+          <ul className="flex flex-wrap gap-2 text-sm">
+            {[
+              ["News Trading", r.newsTrading],
+              ["Weekend Holding", r.weekendHolding],
+              ["Expert Advisors", r.expertAdvisors],
+              ["Unlimited Trading Period", r.maxTradingPeriodDays === null],
+            ]
+              .filter(([, on]) => on)
+              .map(([t]) => (
+                <li key={String(t)} className="flex items-center gap-1.5 rounded-full border border-border bg-background/40 px-3 py-1.5 font-medium">
+                  <Check className="size-3.5 text-success" />
+                  {t}
+                </li>
+              ))}
+          </ul>
 
           <div className="grid gap-6 md:grid-cols-2">
             {(
@@ -138,8 +156,8 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
               </>
             ) : (
               <>
-                <p className="font-display text-3xl font-bold">Coming soon</p>
-                <p className="mt-2 text-sm text-muted-foreground">The {sizeLabel(size)} account is not live yet. The $5K account is available today.</p>
+                <p className="font-display text-3xl font-bold">Not available</p>
+                <p className="mt-2 text-sm text-muted-foreground">Pick another account size to see the fee.</p>
               </>
             )}
           </div>
@@ -157,7 +175,7 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
 
           {pay ? (
             <Button asChild variant="cta" size="xl" className="mt-8 w-full">
-              <Link to="/checkout" search={payLater ? { plan: plan.id, pay: "later" } : { plan: plan.id }}>
+              <Link to="/checkout" search={payLater ? { plan: plan.id, size, pay: "later" } : { plan: plan.id, size }}>
                 Get Funded <ArrowRight />
               </Link>
             </Button>

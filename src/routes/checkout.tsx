@@ -20,7 +20,7 @@ import { useAppState } from "@/store/app-state";
 import type { PlanId } from "@/types";
 
 export const Route = createFileRoute("/checkout")({
-  validateSearch: z.object({ plan: z.string().optional().catch(undefined), pay: z.string().optional().catch(undefined) }),
+  validateSearch: z.object({ plan: z.string().optional().catch(undefined), size: z.number().optional().catch(undefined), pay: z.string().optional().catch(undefined) }),
   head: () => pageHead("Checkout", "Demo checkout for a GGFUNDED challenge. No payment is taken."),
   component: Checkout,
 });
@@ -36,7 +36,7 @@ function Checkout() {
   const { config, session, addDemoAccount } = useAppState();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const size = 5000;
+  const size = config.sizes.find((s) => s.priced && s.size === search.size)?.size ?? 5000;
   const plan = config.plans.find((p) => p.id === search.plan) ?? config.plans[0];
   const payLater = search.pay === "later";
 
@@ -50,7 +50,7 @@ function Checkout() {
   if (fee === null) return null;
   const pay = paymentBreakdown(config, fee, payLater);
 
-  const setSearch = (next: { plan?: PlanId; pay?: "later" | undefined }) =>
+  const setSearch = (next: { plan?: PlanId; size?: number; pay?: "later" | undefined }) =>
     navigate({ to: ".", search: (prev) => ({ ...prev, ...next }), replace: true, resetScroll: false });
 
   const submit = async (e: FormEvent) => {
@@ -138,7 +138,7 @@ function Checkout() {
                 return (
                   <button key={p.id} type="button" role="radio" aria-checked={on} onClick={() => setSearch({ plan: p.id })} className={cn(option, "flex-col gap-1", on ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
                     <span className="font-display font-semibold">{p.name}</span>
-                    <span className="tabular text-sm">{usd(p.feeUsd5k, 0)}</span>
+                    <span className="tabular text-sm">{usd(challengeFee(config, p.id, size) ?? fee, 0)}</span>
                     <span className="text-xs text-muted-foreground">
                       {pct(p.dailyDrawdownPct, 0)} daily · {pct(p.maxDrawdownPct, 0)} max
                     </span>
@@ -148,7 +148,22 @@ function Checkout() {
             </div>
           </Panel>
 
-          <Panel title="2. Payment option">
+          <Panel title="2. Account size">
+            <div role="radiogroup" aria-label="Account size" className="flex flex-wrap gap-2">
+              {config.sizes
+                .filter((s) => s.priced)
+                .map((s) => {
+                  const on = s.size === size;
+                  return (
+                    <button key={s.size} type="button" role="radio" aria-checked={on} onClick={() => setSearch({ size: s.size })} className={cn("rounded-lg border px-4 py-2.5 font-display font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring", on ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
+                      {sizeLabel(s.size)}
+                    </button>
+                  );
+                })}
+            </div>
+          </Panel>
+
+          <Panel title="3. Payment option">
             <div role="radiogroup" aria-label="Payment option" className="grid gap-3 sm:grid-cols-2">
               {[
                 { later: false, title: "Pay in full", body: `${usd(fee)} today. Nothing further is due.` },
@@ -168,7 +183,7 @@ function Checkout() {
             </div>
           </Panel>
 
-          <Panel title="3. Your details">
+          <Panel title="4. Your details">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="name" label="Full name" error={errors["name"]}>
                 <Input {...input("name")} autoComplete="name" />

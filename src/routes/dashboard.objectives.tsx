@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Target } from "lucide-react";
 
 import { AccountPicker, ObjectiveMeters } from "@/components/dashboard/parts";
-import { AccountStatusBadge, EmptyState, Note, PageHeader, Panel } from "@/components/shared/ui";
+import { AccountStatusBadge, EmptyState, PageHeader, Panel } from "@/components/shared/ui";
 import { pct, usd } from "@/lib/format";
-import { accountObjectives, getPlan, stageLabels } from "@/lib/rules";
+import { accountObjectives, getPlan, stageLabels, timeLimitLabel } from "@/lib/rules";
 import { pageHead } from "@/lib/seo";
 import { accountSearch } from "@/lib/validation";
 import { useAppState, useMyAccounts } from "@/store/app-state";
@@ -75,7 +75,7 @@ function Objectives() {
                 ["Daily drawdown", `${pct(plan.dailyDrawdownPct, 0)} (${usd(o.dailyLoss.limit, 0)})`],
                 ["Maximum drawdown", `${pct(plan.maxDrawdownPct, 0)} (${usd(o.maxLoss.limit, 0)})`],
                 ["Minimum trading days", `${r.minTradingDays} per phase`],
-                ["Maximum trading period", r.maxTradingPeriodDays === null ? "To be confirmed" : `${r.maxTradingPeriodDays} days`],
+                ["Maximum trading period", timeLimitLabel(config)],
                 ["Daily reset", r.dailyReset],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4">
@@ -87,7 +87,6 @@ function Objectives() {
           </Panel>
         </div>
       </div>
-      <Note className="mt-6">Targets, minimum days and reset time are a working draft and may change before final terms are published.</Note>
     </>
   );
 }

@@ -214,3 +214,20 @@
   background-clip: text;
   color: transparent;
 }
+
+/* Slow drift for the hero account card. */
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@utility hero-float {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: hero-float 6s ease-in-out infinite;
+  }
+}

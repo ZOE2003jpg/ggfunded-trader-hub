@@ -139,21 +139,21 @@ function ChallengeEditor() {
             {numberField("phase1", "Phase 1 target %", draft.phase1, (v) => setDraft({ ...draft, phase1: v }))}
             {numberField("phase2", "Phase 2 target %", draft.phase2, (v) => setDraft({ ...draft, phase2: v }))}
             {numberField("minDays", "Minimum trading days", draft.minDays, (v) => setDraft({ ...draft, minDays: v }))}
-            {numberField("maxPeriod", "Maximum trading period (days)", draft.maxPeriod, (v) => setDraft({ ...draft, maxPeriod: v }), "Empty = To be confirmed")}
+            {numberField("maxPeriod", "Maximum trading period (days)", draft.maxPeriod, (v) => setDraft({ ...draft, maxPeriod: v }), "Empty = Unlimited")}
             {numberField("split", "Trader split %", draft.split, (v) => setDraft({ ...draft, split: v }))}
             {numberField("activation", "Pay Later activation fee (USD)", draft.activation, (v) => setDraft({ ...draft, activation: v }))}
           </div>
         </Panel>
-        <Panel title="Account sizes" description="Only priced sizes can be bought">
+        <Panel title="Account sizes" description="Fees per size are set in the challenge configuration">
           <ul className="space-y-2.5 text-sm">
             {config.sizes.map((s) => (
               <li key={s.size} className="flex items-center justify-between">
                 <span className="font-display font-semibold">{sizeLabel(s.size)}</span>
-                <Pill tone={s.priced ? "green" : "neutral"}>{s.priced ? "Priced" : "Pricing to be announced"}</Pill>
+                <Pill tone={s.priced ? "green" : "neutral"}>{s.priced ? "On sale" : "Off sale"}</Pill>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-muted-foreground">Larger sizes have no approved price yet, so they cannot be switched on here.</p>
+          <p className="mt-4 text-xs text-muted-foreground">The $5K fees are edited above. Fees for larger sizes are listed on the public pricing page.</p>
         </Panel>
       </div>
       <Button asChild variant="link" className="mt-4 px-0">

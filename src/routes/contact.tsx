@@ -6,12 +6,11 @@ import { z } from "zod";
 
 import { PageHero, PublicLayout } from "@/components/layout/PublicLayout";
 import { Field } from "@/components/shared/form";
-import { Note, Panel } from "@/components/shared/ui";
+import { Panel } from "@/components/shared/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { brand } from "@/config/brand";
 import { faqItems } from "@/data/faq";
 import { supportCategories } from "@/data/tickets";
 import { pageHead } from "@/lib/seo";
@@ -134,7 +133,9 @@ function Contact() {
               </li>
             </ul>
           </Panel>
-          {brand.contactEmail === null && <Note>Placeholder: a public support email and social accounts have not been published yet.</Note>}
+          <Panel title="How we reply">
+            <p className="text-sm text-muted-foreground">We reply to the email address you enter in the form. Already a trader? Open a ticket from your dashboard so we can see your account.</p>
+          </Panel>
         </aside>
       </div>
     </PublicLayout>

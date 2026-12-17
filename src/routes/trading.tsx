@@ -155,7 +155,7 @@ function Terminal() {
             })}
             {list.length === 0 && <p className="px-2 py-3 text-sm text-muted-foreground">No instrument matches.</p>}
           </div>
-          <p className="hidden border-t border-border p-3 text-[11px] leading-relaxed text-muted-foreground lg:block">Indicative list. Prices are static samples and do not move.</p>
+          <p className="hidden border-t border-border p-3 text-[11px] leading-relaxed text-muted-foreground lg:block">Sample prices. They do not move.</p>
         </aside>
 
         <div className="flex min-h-0 min-w-0 flex-col">

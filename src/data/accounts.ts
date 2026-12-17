@@ -4,7 +4,7 @@ import type { AccountStage, AccountStatus, PlanId, TradingAccount } from "@/type
 
 import { DEMO_TRADER_ID, traders } from "./traders";
 
-/** MOCK DATA: fictional accounts. All are $5,000 because that is the only priced size. */
+/** MOCK DATA: fictional accounts. */
 const DAY = 86400000;
 const now = Date.parse(MOCK_NOW);
 const daysAgo = (d: number) => new Date(now - d * DAY).toISOString();

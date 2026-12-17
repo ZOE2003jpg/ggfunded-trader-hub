@@ -2,9 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { PageHero, PublicLayout, Section } from "@/components/layout/PublicLayout";
 import { CtaBand } from "@/components/marketing/CtaBand";
-import { Note } from "@/components/shared/ui";
 import { journeySteps } from "@/data/steps";
-import { statusLabels } from "@/lib/rules";
+import { allowed, statusLabels, timeLimitLabel } from "@/lib/rules";
 import { pageHead } from "@/lib/seo";
 import { useAppState } from "@/store/app-state";
 
@@ -39,7 +38,7 @@ function HowItWorks() {
           {[
             ["Phase 1", `${r.phase1TargetPct}% profit target`, `Minimum ${r.minTradingDays} trading days`],
             ["Phase 2", `${r.phase2TargetPct}% profit target`, `Minimum ${r.minTradingDays} trading days`],
-            ["Funded", `${r.profitSplitTraderPct}% profit split`, "Request rewards from your dashboard"],
+            ["Funded", `${r.profitSplitTraderPct}% profit split`, `Request rewards every ${r.rewardCycleDays} days`],
           ].map(([t, a, b]) => (
             <div key={t} className="rounded-3xl border border-border bg-surface p-7 text-center">
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-orange">{t}</p>
@@ -48,7 +47,27 @@ function HowItWorks() {
             </div>
           ))}
         </div>
-        <Note className="mx-auto mt-6 max-w-3xl">Working draft. Daily drawdown resets at {r.dailyReset} and drawdown is measured from the {r.drawdownBasis.toLowerCase()}. Final terms may differ.</Note>
+      </Section>
+
+      <Section eyebrow="Trading rules" title="Rules you can read in 60 seconds" description="Same for every trader. No hidden rules." className="border-t border-border py-16 sm:py-24">
+        <dl className="grid gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["Max Daily Loss", `${Math.min(...config.plans.map((p) => p.dailyDrawdownPct))}% to ${Math.max(...config.plans.map((p) => p.dailyDrawdownPct))}%`, `Resets at ${r.dailyReset}`],
+            ["Max Loss", `${Math.min(...config.plans.map((p) => p.maxDrawdownPct))}% to ${Math.max(...config.plans.map((p) => p.maxDrawdownPct))}%`, `Static, from the ${r.drawdownBasis.toLowerCase()}`],
+            ["Time Limit", timeLimitLabel(config), "Pass on your own clock"],
+            ["Leverage", r.leverage, "On every account"],
+            ["News Trading", allowed(r.newsTrading), "Trade the releases you want"],
+            ["Weekend Holding", allowed(r.weekendHolding), "Keep positions open over the weekend"],
+            ["Expert Advisors", allowed(r.expertAdvisors), "Run your own strategy"],
+            ["Consistency Rule", r.consistencyRule, "In the challenge and when funded"],
+          ].map(([k, v, hint]) => (
+            <div key={k} className="bg-surface px-6 py-5">
+              <dt className="text-sm text-muted-foreground">{k}</dt>
+              <dd className="mt-1 font-display text-2xl font-bold">{v}</dd>
+              <dd className="mt-1 text-xs text-muted-foreground">{hint}</dd>
+            </div>
+          ))}
+        </dl>
       </Section>
 
       <Section eyebrow="Account status" title="Always know where you stand" className="border-t border-border py-16 sm:py-24">

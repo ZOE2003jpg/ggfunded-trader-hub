@@ -7,13 +7,13 @@ import { CtaBand } from "@/components/marketing/CtaBand";
 import { AccountConfigurator } from "@/components/marketing/AccountConfigurator";
 import { Button } from "@/components/ui/button";
 import { pct, sizeLabel, usd0 } from "@/lib/format";
-import { challengeFee, paymentBreakdown } from "@/lib/rules";
+import { allowed, challengeFee, paymentBreakdown, timeLimitLabel } from "@/lib/rules";
 import { pageHead } from "@/lib/seo";
 import { useAppState } from "@/store/app-state";
 
 export const Route = createFileRoute("/challenges")({
   validateSearch: z.object({ size: z.number().optional().catch(undefined), pay: z.string().optional().catch(undefined) }),
-  head: () => pageHead("Challenges & pricing", "Choose your GGFUNDED account: ALPHA, DELTA or OMEGA two-step challenges from $15, or start for $5 with Pay Later."),
+  head: () => pageHead("Challenges & pricing", "Choose your GGFUNDED account: ALPHA, DELTA or OMEGA two-step challenges from $5K to $200K, from $15, or start for $5 with Pay Later."),
   component: Challenges,
 });
 
@@ -26,7 +26,7 @@ function Challenges() {
   const r = config.rules;
 
   const rows: { label: string; values: string[] }[] = [
-    { label: "One-time fee", values: config.plans.map((p) => { const f = challengeFee(config, p.id, size); return f === null ? "Coming soon" : usd0(f); }) },
+    { label: "One-time fee", values: config.plans.map((p) => { const f = challengeFee(config, p.id, size); return f === null ? "—" : usd0(f); }) },
     { label: "Today with Pay Later", values: config.plans.map((p) => { const f = challengeFee(config, p.id, size); return f === null ? "—" : usd0(paymentBreakdown(config, f, true).dueNow); }) },
     { label: "After you pass (Pay Later)", values: config.plans.map((p) => { const f = challengeFee(config, p.id, size); return f === null ? "—" : usd0(paymentBreakdown(config, f, true).dueAfterPassing); }) },
     { label: "Account size", values: config.plans.map(() => sizeLabel(size)) },
@@ -36,8 +36,17 @@ function Challenges() {
     { label: "Max Daily Loss", values: config.plans.map((p) => pct(p.dailyDrawdownPct, 0)) },
     { label: "Max Loss", values: config.plans.map((p) => pct(p.maxDrawdownPct, 0)) },
     { label: "Min Trading Days", values: config.plans.map(() => `${r.minTradingDays} per phase`) },
-    { label: "Time Limit", values: config.plans.map(() => (r.maxTradingPeriodDays === null ? "To be confirmed" : `${r.maxTradingPeriodDays} days`)) },
-    { label: "Profit split", values: config.plans.map(() => `${r.profitSplitTraderPct}%`) },
+    { label: "Time Limit", values: config.plans.map(() => timeLimitLabel(config)) },
+    { label: "Drawdown Type", values: config.plans.map(() => "Static") },
+    { label: "Daily Reset", values: config.plans.map(() => r.dailyReset) },
+    { label: "Leverage", values: config.plans.map(() => r.leverage) },
+    { label: "News Trading", values: config.plans.map(() => allowed(r.newsTrading)) },
+    { label: "Weekend Holding", values: config.plans.map(() => allowed(r.weekendHolding)) },
+    { label: "Expert Advisors", values: config.plans.map(() => allowed(r.expertAdvisors)) },
+    { label: "Consistency Rule", values: config.plans.map(() => r.consistencyRule) },
+    { label: "Profit Split", values: config.plans.map(() => `${r.profitSplitTraderPct}%`) },
+    { label: "Rewards", values: config.plans.map(() => `Every ${r.rewardCycleDays} days`) },
+    { label: "Reward Methods", values: config.plans.map(() => r.rewardMethods) },
   ];
 
   return (
@@ -51,8 +60,39 @@ function Challenges() {
           onSize={(next) => navigate({ to: ".", search: (prev) => ({ ...prev, size: next }), replace: true, resetScroll: false })}
           onPayLater={(later) => navigate({ to: ".", search: (prev) => ({ ...prev, pay: later ? "later" : undefined }), replace: true, resetScroll: false })}
         />
-        <p className="mt-5 text-center text-xs text-muted-foreground">Fees and drawdown limits for the $5K account are final. Targets, trading days and profit split are a working draft and may change before final terms are published.</p>
       </div>
+
+      <Section eyebrow="Pricing" title="Every size, every account" description="One-time fees. Or start any of them for $5 with Pay Later." className="border-t border-border py-16 sm:py-24">
+        <div className="overflow-x-auto rounded-3xl border border-border bg-surface">
+          <table className="w-full min-w-[640px] text-sm">
+            <caption className="sr-only">One-time fee for each account size and model</caption>
+            <thead>
+              <tr className="border-b border-border">
+                <th scope="col" className="px-5 py-4 text-left font-medium text-muted-foreground">Account size</th>
+                {config.plans.map((p) => (
+                  <th key={p.id} scope="col" className="px-5 py-4 text-left font-display text-base font-semibold">
+                    {p.name}
+                    <span className="block text-xs font-normal text-muted-foreground">{p.dailyDrawdownPct}% daily · {p.maxDrawdownPct}% max loss</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {config.sizes.filter((s) => s.priced).map((s) => (
+                <tr key={s.size} className={s.size === size ? "border-b border-border/60 bg-primary/10 last:border-0" : "border-b border-border/60 last:border-0"}>
+                  <th scope="row" className="px-5 py-3.5 text-left font-display font-semibold">{sizeLabel(s.size)}</th>
+                  {config.plans.map((p) => {
+                    const f = challengeFee(config, p.id, s.size);
+                    return (
+                      <td key={p.id} className="tabular px-5 py-3.5 font-medium">{f === null ? "—" : usd0(f)}</td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
 
       <Section eyebrow="Compare" title="Three accounts, side by side" className="border-t border-border py-16 sm:py-24">
         <div className="overflow-x-auto rounded-3xl border border-border bg-surface">

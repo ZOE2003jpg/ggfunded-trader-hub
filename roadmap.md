@@ -31,6 +31,13 @@ Frontend only. Mock data and frontend state. See HANDOFF.md for every decision a
 - [x] Wording rewritten in their style, repeated "simulated" removed, their payout claims not copied
 - [x] Benchmark firms' names never appear; GGFUNDED colours kept
 
+## Complete pages (Dec 2026)
+- [x] All six account sizes priced; "coming soon" and "to be confirmed" removed everywhere
+- [x] Full rules (time limit, leverage, news, weekend, EAs, rewards) on pricing, how it works, FAQ
+- [x] Legal pages written in full; checkout takes any size
+- [x] Logo and icons are plain files in public/ (work on any host); moving chart in the home hero
+
 ## Waiting on the owner
 - [ ] Original logo and eagle PNG files (header currently shows a stand-in made from the tab icon)
-- [ ] Answers to the open questions in HANDOFF.md section 9 (Pay Later balance, max trading period, instruments, payout rules, larger-size prices, contact email, legal text)
+- [ ] Confirm or change the proposed values: fees for $10K–$200K, reward cycle and methods, refund window, leverage
+- [ ] Public contact email and social accounts; lawyer review of the legal pages

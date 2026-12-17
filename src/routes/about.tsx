@@ -44,7 +44,7 @@ function About() {
 
       <Section eyebrow="Why GGFUNDED exists" title="Getting funded should be affordable" className="border-t border-border py-16 sm:py-24">
         <div className="mx-auto max-w-3xl space-y-4 text-center text-lg text-muted-foreground">
-          <p>Most traders have the skill but not the capital. GGFUNDED starts with a $5K account, three models that differ only in drawdown room, and Pay Later so you can begin for $5 and pay the rest only after you pass.</p>
+          <p>Most traders have the skill but not the capital. GGFUNDED offers accounts from $5K to $200K, three models that differ only in drawdown room, and Pay Later so you can begin for $5 and pay the rest only after you pass.</p>
           <p>We keep the offer simple and the rules visible, so you always know what is being measured and where you stand.</p>
         </div>
       </Section>

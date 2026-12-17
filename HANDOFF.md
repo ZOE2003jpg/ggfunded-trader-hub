@@ -10,7 +10,15 @@ includes the owner's later decisions. Progress is tracked in `roadmap.md`.
 - Do not repeat "simulated" in page copy or labels. It is stated once, in the footer small print
   (`brand.riskDisclosure`), the way those firms do it.
 - Do not copy their payout material: no payout guarantees, totals paid, payout lists, trader counts or reviews.
-- The logo is a wordmark plus the tab-icon eagle (`src/components/layout/Logo.tsx`) until the original artwork is supplied.
+- The logo is a wordmark plus the eagle (`src/components/layout/Logo.tsx`) until the original artwork is supplied.
+- Images are plain files inside the repo so the site works on any host: `public/brand/ggfunded-eagle.png`,
+  `public/favicon.png`, `public/favicon.ico`. Do not use `.asset.json` pointers or `/__l5e/` URLs (Lovable-only).
+- No "coming soon" / "to be confirmed" anywhere: every page is complete. Sizes $10K–$200K are priced, the trading
+  period is unlimited, and leverage, news / weekend / EA rules, reward cycle and methods are set in
+  `src/config/challenges.ts`. Values beyond the approved $5K table were proposed by the builder; the owner edits them there.
+- Legal pages have full plain-language text in `src/data/legal.ts` (to be reviewed by counsel before launch).
+- The home hero has a code-drawn moving chart (`src/components/marketing/HeroChart.tsx`), no video file and no carousel.
+- Sections 3, 4 (logo paths) and 9 below are superseded where they conflict with the lines above.
 
 ## 1. What is being built
 A premium, conversion-focused website for **GGFUNDED**, a proprietary trading firm that sells

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { defaultChallengeConfig as config } from "@/config/challenges";
-import { accountObjectives, challengeFee, paymentBreakdown, rewardAvailable } from "@/lib/rules";
+import { accountObjectives, challengeFee, lowestFee, paymentBreakdown, rewardAvailable, timeLimitLabel } from "@/lib/rules";
 import type { TradingAccount } from "@/types";
 
 const account = (over: Partial<TradingAccount>): TradingAccount => ({
@@ -28,10 +28,19 @@ describe("challenge pricing", () => {
     expect(challengeFee(config, "omega", 5000)).toBe(20);
   });
 
-  it("has no price for sizes above $5,000", () => {
-    for (const size of [10000, 25000, 50000, 100000, 200000]) {
-      expect(challengeFee(config, "alpha", size)).toBeNull();
-    }
+  it("prices every size from $10K to $200K per plan", () => {
+    expect([10000, 25000, 50000, 100000, 200000].map((s) => challengeFee(config, "alpha", s))).toEqual([29, 59, 109, 199, 379]);
+    expect([10000, 25000, 50000, 100000, 200000].map((s) => challengeFee(config, "delta", s))).toEqual([35, 69, 129, 239, 449]);
+    expect([10000, 25000, 50000, 100000, 200000].map((s) => challengeFee(config, "omega", s))).toEqual([39, 79, 149, 269, 499]);
+  });
+
+  it("has no price for a size that is not on sale, and starts from $15", () => {
+    expect(challengeFee(config, "alpha", 7500)).toBeNull();
+    expect(lowestFee(config)).toBe(15);
+  });
+
+  it("has no time limit on a challenge", () => {
+    expect(timeLimitLabel(config)).toBe("Unlimited");
   });
 
   it("Pay Later takes a $5 activation fee now and the balance after passing", () => {

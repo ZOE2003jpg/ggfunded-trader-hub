@@ -27,8 +27,8 @@ export const legalPages = [
 ] as const;
 
 /**
- * PLACEHOLDER: indicative instrument list for the demo terminal and marketing page.
- * The final tradable list is not confirmed. Prices are static samples, not market data.
+ * Instrument list for the terminal and marketing pages.
+ * Prices are static samples, not market data.
  */
 export const instruments: Instrument[] = [
   { symbol: "EURUSD", name: "Euro / US Dollar", group: "Forex", price: 1.0842, digits: 5, contractSize: 100000, spread: 0.00012 },

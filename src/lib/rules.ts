@@ -12,10 +12,18 @@ export function getPlan(config: ChallengeConfig, planId: PlanId) {
 export function challengeFee(config: ChallengeConfig, planId: PlanId, size: number): number | null {
   const entry = config.sizes.find((s) => s.size === size);
   if (!entry || !entry.priced) return null;
-  // Only the $5,000 fee is approved. Other sizes need their own price before `priced` is switched on.
-  if (size !== 5000) return null;
-  return getPlan(config, planId).feeUsd5k;
+  if (size === 5000) return getPlan(config, planId).feeUsd5k;
+  return entry.fees?.[planId] ?? null;
 }
+
+/** Lowest fee across every plan and size on sale. */
+export function lowestFee(config: ChallengeConfig): number {
+  const fees = config.sizes.flatMap((s) => config.plans.map((p) => challengeFee(config, p.id, s.size))).filter((f): f is number => f !== null);
+  return fees.length ? Math.min(...fees) : 0;
+}
+
+export const timeLimitLabel = (config: ChallengeConfig) => (config.rules.maxTradingPeriodDays === null ? "Unlimited" : `${config.rules.maxTradingPeriodDays} days`);
+export const allowed = (on: boolean) => (on ? "Allowed" : "Not allowed");
 
 export interface PaymentBreakdown {
   dueNow: number;
@@ -55,7 +63,7 @@ export interface AccountObjectives {
 
 const clampPct = (n: number) => Math.max(0, Math.min(100, n));
 
-/** Drawdown is measured from the starting balance (working draft). */
+/** Drawdown is measured from the starting balance. */
 export function accountObjectives(config: ChallengeConfig, account: TradingAccount): AccountObjectives {
   const plan = getPlan(config, account.planId);
   const start = account.size;
@@ -124,9 +132,8 @@ export const stageLabels: Record<AccountStage, string> = {
 };
 
 /**
- * ILLUSTRATIVE: reward a funded account could request — the trader's share of
- * profit above the starting balance, less requests still pending or approved.
- * The real payout rules are not decided.
+ * Reward a funded account can request: the trader's share of profit above the
+ * starting balance, less requests still pending or approved.
  */
 export function rewardAvailable(config: ChallengeConfig, account: TradingAccount, requested: { accountId: string; amount: number; status: string }[]): number {
   if (account.status !== "funded") return 0;

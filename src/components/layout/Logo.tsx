@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
-/** Eagle mark. Uses the tab icon until the owner supplies the original artwork. */
+/** Eagle mark. A plain file in public/brand, so it works on any host. */
 export function EagleMark({ className }: { className?: string }) {
-  return <img src="/favicon.png" alt="" width={64} height={64} className={cn("size-8", className)} />;
+  return <img src="/brand/ggfunded-eagle.png" alt="" width={64} height={64} className={cn("size-8", className)} />;
 }
 
 export function Logo({ className }: { className?: string }) {

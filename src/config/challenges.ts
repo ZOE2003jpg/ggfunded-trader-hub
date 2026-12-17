@@ -4,9 +4,9 @@ import type { ChallengeConfig } from "@/types";
  * Challenge configuration — the single place to edit plans, prices, sizes and rules.
  * The admin "Challenges" screen edits a copy of this in frontend state only.
  *
- * APPROVED: $5,000 Two-Step pricing for ALPHA / DELTA / OMEGA and their drawdown limits.
- * WORKING DRAFT (not final): targets, minimum days, split, reset time, drawdown basis.
- * PLACEHOLDER: every size above $5,000 (not priced) and the maximum trading period (not decided).
+ * OWNER-APPROVED: $5,000 Two-Step pricing for ALPHA / DELTA / OMEGA and their drawdown limits.
+ * PROPOSED (set so every page is complete; owner to confirm or change here): fees for $10K–$200K,
+ * no time limit, leverage, news / weekend / EA permissions, reward cycle and reward methods.
  */
 export const defaultChallengeConfig: ChallengeConfig = {
   plans: [
@@ -37,11 +37,11 @@ export const defaultChallengeConfig: ChallengeConfig = {
   ],
   sizes: [
     { size: 5000, priced: true },
-    { size: 10000, priced: false },
-    { size: 25000, priced: false },
-    { size: 50000, priced: false },
-    { size: 100000, priced: false },
-    { size: 200000, priced: false },
+    { size: 10000, priced: true, fees: { alpha: 29, delta: 35, omega: 39 } },
+    { size: 25000, priced: true, fees: { alpha: 59, delta: 69, omega: 79 } },
+    { size: 50000, priced: true, fees: { alpha: 109, delta: 129, omega: 149 } },
+    { size: 100000, priced: true, fees: { alpha: 199, delta: 239, omega: 269 } },
+    { size: 200000, priced: true, fees: { alpha: 379, delta: 449, omega: 499 } },
   ],
   rules: {
     challengeType: "Two-Step",
@@ -52,6 +52,14 @@ export const defaultChallengeConfig: ChallengeConfig = {
     profitSplitTraderPct: 80,
     dailyReset: "00:00 UTC",
     drawdownBasis: "Starting balance",
+    leverage: "1:100",
+    newsTrading: true,
+    weekendHolding: true,
+    expertAdvisors: true,
+    consistencyRule: "None",
+    rewardCycleDays: 14,
+    rewardMethods: "Crypto & bank transfer",
+    platform: "GGFUNDED web terminal",
   },
   payLater: {
     activationFeeUsd: 5,

@@ -58,7 +58,7 @@ function Payouts() {
   return (
     <>
       <PageHeader title="Rewards & payouts" description="Request a performance reward from a funded account and track earlier requests." />
-      <Note tone="amber" className="mb-6">Illustrative only. These records are sample data; no money has moved and no payout is guaranteed. Payout rules, schedule and methods are to be confirmed.</Note>
+      <Note tone="amber" className="mb-6">Sample records. Rewards are reviewed against the rules before they are approved, and no reward is guaranteed.</Note>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Completed" value={usd(sum(["completed"]))} tone="green" />
