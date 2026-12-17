@@ -11,6 +11,7 @@ import { brand, instruments } from "@/config/brand";
 import { faqItems } from "@/data/faq";
 import { headlineSteps } from "@/data/steps";
 import { HeroChart } from "@/components/marketing/HeroChart";
+import { HeroFilm } from "@/components/marketing/HeroFilm";
 import { usd0 } from "@/lib/format";
 import { lowestFee as lowestFeeOf } from "@/lib/rules";
 import { pageHead } from "@/lib/seo";
@@ -44,6 +45,7 @@ function Index() {
     <PublicLayout>
       <section className="relative overflow-hidden">
         <div aria-hidden className="bg-hero absolute inset-0" />
+        <HeroFilm className="absolute inset-0 opacity-45 mix-blend-screen [mask-image:linear-gradient(to_bottom,black_55%,transparent)] lg:opacity-60" />
         <div aria-hidden className="bg-grid absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_70%_30%,black,transparent_65%)]" />
         <HeroChart className="absolute inset-x-0 top-24 h-[30rem] opacity-35 [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)] lg:top-20 lg:h-[40rem] lg:opacity-90 lg:[mask-image:linear-gradient(to_right,transparent_34%,black_74%)]" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-b from-transparent to-background" />

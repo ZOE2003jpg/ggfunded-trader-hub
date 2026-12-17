@@ -17,7 +17,8 @@ includes the owner's later decisions. Progress is tracked in `roadmap.md`.
   period is unlimited, and leverage, news / weekend / EA rules, reward cycle and methods are set in
   `src/config/challenges.ts`. Values beyond the approved $5K table were proposed by the builder; the owner edits them there.
 - Legal pages have full plain-language text in `src/data/legal.ts` (to be reviewed by counsel before launch).
-- The home hero has a code-drawn moving chart (`src/components/marketing/HeroChart.tsx`), no video file and no carousel.
+- The home hero has a looping film clip (`HeroFilm.tsx`, files in `public/media/ggfunded-hero-film.mp4` and
+  `-poster.jpg`) with a code-drawn moving chart on top (`HeroChart.tsx`). Never a carousel.
 - Sections 3, 4 (logo paths) and 9 below are superseded where they conflict with the lines above.
 
 ## 1. What is being built

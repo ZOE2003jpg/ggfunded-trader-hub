@@ -14,7 +14,7 @@ const CANDLE_MS = 1300;
 
 /**
  * Decorative moving chart behind the home hero: candles form and scroll left like a live feed.
- * Drawn in code (no video file), seeded so it always plays the same, and still for visitors
+ * Drawn in code on top of the film clip, seeded so it always plays the same, and still for visitors
  * who prefer reduced motion. It shows no symbol or price, so it never reads as market data.
  */
 export function HeroChart({ className }: { className?: string }) {
