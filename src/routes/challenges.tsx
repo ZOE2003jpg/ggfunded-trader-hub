@@ -1,0 +1,109 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import { z } from "zod";
+
+import { PageHero, PublicLayout, Section } from "@/components/layout/PublicLayout";
+import { CtaBand } from "@/components/marketing/CtaBand";
+import { AccountConfigurator } from "@/components/marketing/AccountConfigurator";
+import { Button } from "@/components/ui/button";
+import { pct, sizeLabel, usd0 } from "@/lib/format";
+import { challengeFee, paymentBreakdown } from "@/lib/rules";
+import { pageHead } from "@/lib/seo";
+import { useAppState } from "@/store/app-state";
+
+export const Route = createFileRoute("/challenges")({
+  validateSearch: z.object({ size: z.number().optional().catch(undefined), pay: z.string().optional().catch(undefined) }),
+  head: () => pageHead("Challenges & pricing", "Choose your GGFUNDED account: ALPHA, DELTA or OMEGA two-step challenges from $15, or start for $5 with Pay Later."),
+  component: Challenges,
+});
+
+function Challenges() {
+  const { config } = useAppState();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const size = config.sizes.find((s) => s.size === search.size)?.size ?? 5000;
+  const payLater = search.pay === "later";
+  const r = config.rules;
+
+  const rows: { label: string; values: string[] }[] = [
+    { label: "One-time fee", values: config.plans.map((p) => { const f = challengeFee(config, p.id, size); return f === null ? "Coming soon" : usd0(f); }) },
+    { label: "Today with Pay Later", values: config.plans.map((p) => { const f = challengeFee(config, p.id, size); return f === null ? "—" : usd0(paymentBreakdown(config, f, true).dueNow); }) },
+    { label: "After you pass (Pay Later)", values: config.plans.map((p) => { const f = challengeFee(config, p.id, size); return f === null ? "—" : usd0(paymentBreakdown(config, f, true).dueAfterPassing); }) },
+    { label: "Account size", values: config.plans.map(() => sizeLabel(size)) },
+    { label: "Challenge type", values: config.plans.map(() => r.challengeType) },
+    { label: "Profit Target Phase 1", values: config.plans.map(() => pct(r.phase1TargetPct, 0)) },
+    { label: "Profit Target Phase 2", values: config.plans.map(() => pct(r.phase2TargetPct, 0)) },
+    { label: "Max Daily Loss", values: config.plans.map((p) => pct(p.dailyDrawdownPct, 0)) },
+    { label: "Max Loss", values: config.plans.map((p) => pct(p.maxDrawdownPct, 0)) },
+    { label: "Min Trading Days", values: config.plans.map(() => `${r.minTradingDays} per phase`) },
+    { label: "Time Limit", values: config.plans.map(() => (r.maxTradingPeriodDays === null ? "To be confirmed" : `${r.maxTradingPeriodDays} days`)) },
+    { label: "Profit split", values: config.plans.map(() => `${r.profitSplitTraderPct}%`) },
+  ];
+
+  return (
+    <PublicLayout>
+      <PageHero eyebrow="Configure your challenge" title="Choose your account" description="Same profit targets on every account. You pick the drawdown room. Every rule and fee on screen before you buy." />
+
+      <div className="container-page pb-6">
+        <AccountConfigurator
+          size={size}
+          payLater={payLater}
+          onSize={(next) => navigate({ to: ".", search: (prev) => ({ ...prev, size: next }), replace: true, resetScroll: false })}
+          onPayLater={(later) => navigate({ to: ".", search: (prev) => ({ ...prev, pay: later ? "later" : undefined }), replace: true, resetScroll: false })}
+        />
+        <p className="mt-5 text-center text-xs text-muted-foreground">Fees and drawdown limits for the $5K account are final. Targets, trading days and profit split are a working draft and may change before final terms are published.</p>
+      </div>
+
+      <Section eyebrow="Compare" title="Three accounts, side by side" className="border-t border-border py-16 sm:py-24">
+        <div className="overflow-x-auto rounded-3xl border border-border bg-surface">
+          <table className="w-full min-w-[640px] text-sm">
+            <caption className="sr-only">Comparison of ALPHA, DELTA and OMEGA for the {sizeLabel(size)} account</caption>
+            <thead>
+              <tr className="border-b border-border">
+                <th scope="col" className="px-5 py-4 text-left font-medium text-muted-foreground">{sizeLabel(size)} account</th>
+                {config.plans.map((p) => (
+                  <th key={p.id} scope="col" className="px-5 py-4 text-left font-display text-base font-semibold">{p.name}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.label} className="border-b border-border/60 last:border-0">
+                  <th scope="row" className="px-5 py-3.5 text-left font-normal text-muted-foreground">{row.label}</th>
+                  {row.values.map((v, i) => (
+                    <td key={i} className="tabular px-5 py-3.5 font-medium">{v}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
+      <Section id="pay-later" eyebrow="Pay Later" title="Pay $5 to start" description="Start today for $5 and pay the rest only after you pass." className="border-t border-border py-16 sm:py-24">
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            ["1", `Pay ${usd0(config.payLater.activationFeeUsd)} today`, "A non-refundable activation fee unlocks your challenge."],
+            ["2", "Pass on your own clock", "Same targets and drawdown limits as paying in full."],
+            ["3", "Get funded", "Pay the rest of the fee only once you pass. If you do not pass, the $5 is all you ever spend."],
+          ].map(([n, t, b]) => (
+            <div key={n} className="rounded-3xl border border-border bg-surface p-7">
+              <span className="tabular font-display text-sm font-semibold text-orange">0{n}</span>
+              <h3 className="mt-3 text-xl font-bold">{t}</h3>
+              <p className="mt-1.5 text-sm text-muted-foreground">{b}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-8 text-center">
+          <Button asChild variant="glass">
+            <Link to="/legal/$slug" params={{ slug: "pay-later" }}>
+              Pay Later terms <ArrowRight />
+            </Link>
+          </Button>
+        </div>
+      </Section>
+
+      <CtaBand />
+    </PublicLayout>
+  );
+}

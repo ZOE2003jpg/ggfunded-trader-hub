@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Read HANDOFF.md before changing code: it is the source of truth for stack rules, structure and integration seams. Why: owner's handoff brief governs this frontend-only build.

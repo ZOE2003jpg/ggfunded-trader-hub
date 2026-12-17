@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+
+import { defaultChallengeConfig as config } from "@/config/challenges";
+import { accountObjectives, challengeFee, paymentBreakdown, rewardAvailable } from "@/lib/rules";
+import type { TradingAccount } from "@/types";
+
+const account = (over: Partial<TradingAccount>): TradingAccount => ({
+  id: "a",
+  number: "GG-1",
+  traderId: "t",
+  planId: "alpha",
+  size: 5000,
+  stage: "phase1",
+  status: "active",
+  balance: 5000,
+  equity: 5000,
+  todayPnl: 0,
+  tradingDays: 0,
+  createdAt: "2026-12-01T00:00:00Z",
+  payLater: false,
+  ...over,
+});
+
+describe("challenge pricing", () => {
+  it("charges the approved $5,000 fees: ALPHA $15, DELTA $18, OMEGA $20", () => {
+    expect(challengeFee(config, "alpha", 5000)).toBe(15);
+    expect(challengeFee(config, "delta", 5000)).toBe(18);
+    expect(challengeFee(config, "omega", 5000)).toBe(20);
+  });
+
+  it("has no price for sizes above $5,000", () => {
+    for (const size of [10000, 25000, 50000, 100000, 200000]) {
+      expect(challengeFee(config, "alpha", size)).toBeNull();
+    }
+  });
+
+  it("Pay Later takes a $5 activation fee now and the balance after passing", () => {
+    expect(paymentBreakdown(config, 18, true)).toEqual({ dueNow: 5, dueAfterPassing: 13, total: 18 });
+    expect(paymentBreakdown(config, 18, false)).toEqual({ dueNow: 18, dueAfterPassing: 0, total: 18 });
+  });
+});
+
+describe("account objectives", () => {
+  it("uses an 8% Phase 1 target and a 5% Phase 2 target", () => {
+    expect(accountObjectives(config, account({ equity: 5200 })).profit).toMatchObject({ limit: 400, used: 200, progress: 50 });
+    expect(accountObjectives(config, account({ stage: "phase2", equity: 5125 })).profit).toMatchObject({ limit: 250, progress: 50 });
+  });
+
+  it("measures drawdown from the starting balance with each plan's limits", () => {
+    const alpha = accountObjectives(config, account({ equity: 4850, todayPnl: -75 }));
+    expect(alpha.dailyLoss).toMatchObject({ limit: 150, used: 75, remaining: 75 });
+    expect(alpha.maxLoss).toMatchObject({ limit: 300, used: 150, remaining: 150 });
+    const omega = accountObjectives(config, account({ planId: "omega" }));
+    expect(omega.dailyLoss.limit).toBe(250);
+    expect(omega.maxLoss.limit).toBe(500);
+  });
+
+  it("requires 5 trading days", () => {
+    expect(accountObjectives(config, account({ tradingDays: 3 })).tradingDays).toMatchObject({ required: 5, progress: 60 });
+  });
+});
+
+describe("illustrative reward available", () => {
+  it("is the trader's 80% share of profit, less requests already pending", () => {
+    const funded = account({ status: "funded", stage: "funded", balance: 5300 });
+    expect(rewardAvailable(config, funded, [])).toBe(240);
+    expect(rewardAvailable(config, funded, [{ accountId: "a", amount: 100, status: "pending" }])).toBe(140);
+    expect(rewardAvailable(config, funded, [{ accountId: "a", amount: 100, status: "completed" }])).toBe(240);
+  });
+
+  it("is zero for accounts that are not funded or not in profit", () => {
+    expect(rewardAvailable(config, account({ balance: 5300 }), [])).toBe(0);
+    expect(rewardAvailable(config, account({ status: "funded", balance: 4900 }), [])).toBe(0);
+  });
+});

@@ -10,33 +10,370 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ChallengesRouteImport } from './routes/challenges'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as TradingRouteImport } from './routes/trading'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAccountsRouteImport } from './routes/admin.accounts'
+import { Route as AdminChallengesRouteImport } from './routes/admin.challenges'
+import { Route as AdminPayoutsRouteImport } from './routes/admin.payouts'
+import { Route as AdminSupportRouteImport } from './routes/admin.support'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
+import { Route as DashboardCertificatesRouteImport } from './routes/dashboard.certificates'
+import { Route as DashboardHistoryRouteImport } from './routes/dashboard.history'
+import { Route as DashboardObjectivesRouteImport } from './routes/dashboard.objectives'
+import { Route as DashboardPayoutsRouteImport } from './routes/dashboard.payouts'
+import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
+import { Route as LegalSlugRouteImport } from './routes/legal.$slug'
+import { Route as AdminTradersIndexRouteImport } from './routes/admin.traders.index'
+import { Route as AdminTradersTraderIdRouteImport } from './routes/admin.traders.$traderId'
+import { Route as DashboardAccountsIndexRouteImport } from './routes/dashboard.accounts.index'
+import { Route as DashboardAccountsAccountIdRouteImport } from './routes/dashboard.accounts.$accountId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChallengesRoute = ChallengesRouteImport.update({
+  id: '/challenges',
+  path: '/challenges',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TradingRoute = TradingRouteImport.update({
+  id: '/trading',
+  path: '/trading',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAccountsRoute = AdminAccountsRouteImport.update({
+  id: '/accounts',
+  path: '/accounts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminChallengesRoute = AdminChallengesRouteImport.update({
+  id: '/challenges',
+  path: '/challenges',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPayoutsRoute = AdminPayoutsRouteImport.update({
+  id: '/payouts',
+  path: '/payouts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSupportRoute = AdminSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AdminRoute,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardCertificatesRoute = DashboardCertificatesRouteImport.update({
+  id: '/certificates',
+  path: '/certificates',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardHistoryRoute = DashboardHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardObjectivesRoute = DashboardObjectivesRouteImport.update({
+  id: '/objectives',
+  path: '/objectives',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardPayoutsRoute = DashboardPayoutsRouteImport.update({
+  id: '/payouts',
+  path: '/payouts',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const LegalSlugRoute = LegalSlugRouteImport.update({
+  id: '/legal/$slug',
+  path: '/legal/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminTradersIndexRoute = AdminTradersIndexRouteImport.update({
+  id: '/traders/',
+  path: '/traders/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTradersTraderIdRoute = AdminTradersTraderIdRouteImport.update({
+  id: '/traders/$traderId',
+  path: '/traders/$traderId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const DashboardAccountsIndexRoute = DashboardAccountsIndexRouteImport.update({
+  id: '/accounts/',
+  path: '/accounts/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardAccountsAccountIdRoute =
+  DashboardAccountsAccountIdRouteImport.update({
+    id: '/accounts/$accountId',
+    path: '/accounts/$accountId',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/challenges': typeof ChallengesRoute
+  '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRouteWithChildren
+  '/faq': typeof FaqRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/trading': typeof TradingRoute
+  '/admin/accounts': typeof AdminAccountsRoute
+  '/admin/challenges': typeof AdminChallengesRoute
+  '/admin/payouts': typeof AdminPayoutsRoute
+  '/admin/support': typeof AdminSupportRoute
+  '/dashboard/certificates': typeof DashboardCertificatesRoute
+  '/dashboard/history': typeof DashboardHistoryRoute
+  '/dashboard/objectives': typeof DashboardObjectivesRoute
+  '/dashboard/payouts': typeof DashboardPayoutsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/legal/$slug': typeof LegalSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
+  '/admin/traders/$traderId': typeof AdminTradersTraderIdRoute
+  '/dashboard/accounts/$accountId': typeof DashboardAccountsAccountIdRoute
+  '/admin/traders/': typeof AdminTradersIndexRoute
+  '/dashboard/accounts/': typeof DashboardAccountsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/challenges': typeof ChallengesRoute
+  '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/trading': typeof TradingRoute
+  '/admin/accounts': typeof AdminAccountsRoute
+  '/admin/challenges': typeof AdminChallengesRoute
+  '/admin/payouts': typeof AdminPayoutsRoute
+  '/admin/support': typeof AdminSupportRoute
+  '/dashboard/certificates': typeof DashboardCertificatesRoute
+  '/dashboard/history': typeof DashboardHistoryRoute
+  '/dashboard/objectives': typeof DashboardObjectivesRoute
+  '/dashboard/payouts': typeof DashboardPayoutsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/legal/$slug': typeof LegalSlugRoute
+  '/admin': typeof AdminIndexRoute
+  '/dashboard': typeof DashboardIndexRoute
+  '/admin/traders/$traderId': typeof AdminTradersTraderIdRoute
+  '/dashboard/accounts/$accountId': typeof DashboardAccountsAccountIdRoute
+  '/admin/traders': typeof AdminTradersIndexRoute
+  '/dashboard/accounts': typeof DashboardAccountsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/challenges': typeof ChallengesRoute
+  '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRouteWithChildren
+  '/faq': typeof FaqRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/trading': typeof TradingRoute
+  '/admin/accounts': typeof AdminAccountsRoute
+  '/admin/challenges': typeof AdminChallengesRoute
+  '/admin/payouts': typeof AdminPayoutsRoute
+  '/admin/support': typeof AdminSupportRoute
+  '/dashboard/certificates': typeof DashboardCertificatesRoute
+  '/dashboard/history': typeof DashboardHistoryRoute
+  '/dashboard/objectives': typeof DashboardObjectivesRoute
+  '/dashboard/payouts': typeof DashboardPayoutsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/legal/$slug': typeof LegalSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
+  '/admin/traders/$traderId': typeof AdminTradersTraderIdRoute
+  '/dashboard/accounts/$accountId': typeof DashboardAccountsAccountIdRoute
+  '/admin/traders/': typeof AdminTradersIndexRoute
+  '/dashboard/accounts/': typeof DashboardAccountsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/challenges'
+    | '/checkout'
+    | '/contact'
+    | '/dashboard'
+    | '/faq'
+    | '/how-it-works'
+    | '/login'
+    | '/register'
+    | '/trading'
+    | '/admin/accounts'
+    | '/admin/challenges'
+    | '/admin/payouts'
+    | '/admin/support'
+    | '/dashboard/certificates'
+    | '/dashboard/history'
+    | '/dashboard/objectives'
+    | '/dashboard/payouts'
+    | '/dashboard/settings'
+    | '/legal/$slug'
+    | '/admin/'
+    | '/dashboard/'
+    | '/admin/traders/$traderId'
+    | '/dashboard/accounts/$accountId'
+    | '/admin/traders/'
+    | '/dashboard/accounts/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/challenges'
+    | '/checkout'
+    | '/contact'
+    | '/faq'
+    | '/how-it-works'
+    | '/login'
+    | '/register'
+    | '/trading'
+    | '/admin/accounts'
+    | '/admin/challenges'
+    | '/admin/payouts'
+    | '/admin/support'
+    | '/dashboard/certificates'
+    | '/dashboard/history'
+    | '/dashboard/objectives'
+    | '/dashboard/payouts'
+    | '/dashboard/settings'
+    | '/legal/$slug'
+    | '/admin'
+    | '/dashboard'
+    | '/admin/traders/$traderId'
+    | '/dashboard/accounts/$accountId'
+    | '/admin/traders'
+    | '/dashboard/accounts'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/challenges'
+    | '/checkout'
+    | '/contact'
+    | '/dashboard'
+    | '/faq'
+    | '/how-it-works'
+    | '/login'
+    | '/register'
+    | '/trading'
+    | '/admin/accounts'
+    | '/admin/challenges'
+    | '/admin/payouts'
+    | '/admin/support'
+    | '/dashboard/certificates'
+    | '/dashboard/history'
+    | '/dashboard/objectives'
+    | '/dashboard/payouts'
+    | '/dashboard/settings'
+    | '/legal/$slug'
+    | '/admin/'
+    | '/dashboard/'
+    | '/admin/traders/$traderId'
+    | '/dashboard/accounts/$accountId'
+    | '/admin/traders/'
+    | '/dashboard/accounts/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  ChallengesRoute: typeof ChallengesRoute
+  CheckoutRoute: typeof CheckoutRoute
+  ContactRoute: typeof ContactRoute
+  DashboardRoute: typeof DashboardRouteWithChildren
+  FaqRoute: typeof FaqRoute
+  HowItWorksRoute: typeof HowItWorksRoute
+  LoginRoute: typeof LoginRoute
+  RegisterRoute: typeof RegisterRoute
+  TradingRoute: typeof TradingRoute
+  LegalSlugRoute: typeof LegalSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +385,260 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/challenges': {
+      id: '/challenges'
+      path: '/challenges'
+      fullPath: '/challenges'
+      preLoaderRoute: typeof ChallengesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trading': {
+      id: '/trading'
+      path: '/trading'
+      fullPath: '/trading'
+      preLoaderRoute: typeof TradingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/accounts': {
+      id: '/admin/accounts'
+      path: '/accounts'
+      fullPath: '/admin/accounts'
+      preLoaderRoute: typeof AdminAccountsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/challenges': {
+      id: '/admin/challenges'
+      path: '/challenges'
+      fullPath: '/admin/challenges'
+      preLoaderRoute: typeof AdminChallengesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/payouts': {
+      id: '/admin/payouts'
+      path: '/payouts'
+      fullPath: '/admin/payouts'
+      preLoaderRoute: typeof AdminPayoutsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/support': {
+      id: '/admin/support'
+      path: '/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AdminSupportRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/certificates': {
+      id: '/dashboard/certificates'
+      path: '/certificates'
+      fullPath: '/dashboard/certificates'
+      preLoaderRoute: typeof DashboardCertificatesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/history': {
+      id: '/dashboard/history'
+      path: '/history'
+      fullPath: '/dashboard/history'
+      preLoaderRoute: typeof DashboardHistoryRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/objectives': {
+      id: '/dashboard/objectives'
+      path: '/objectives'
+      fullPath: '/dashboard/objectives'
+      preLoaderRoute: typeof DashboardObjectivesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/payouts': {
+      id: '/dashboard/payouts'
+      path: '/payouts'
+      fullPath: '/dashboard/payouts'
+      preLoaderRoute: typeof DashboardPayoutsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/settings': {
+      id: '/dashboard/settings'
+      path: '/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof DashboardSettingsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/legal/$slug': {
+      id: '/legal/$slug'
+      path: '/legal/$slug'
+      fullPath: '/legal/$slug'
+      preLoaderRoute: typeof LegalSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/traders/': {
+      id: '/admin/traders/'
+      path: '/traders'
+      fullPath: '/admin/traders/'
+      preLoaderRoute: typeof AdminTradersIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/traders/$traderId': {
+      id: '/admin/traders/$traderId'
+      path: '/traders/$traderId'
+      fullPath: '/admin/traders/$traderId'
+      preLoaderRoute: typeof AdminTradersTraderIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/dashboard/accounts/': {
+      id: '/dashboard/accounts/'
+      path: '/accounts'
+      fullPath: '/dashboard/accounts/'
+      preLoaderRoute: typeof DashboardAccountsIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/accounts/$accountId': {
+      id: '/dashboard/accounts/$accountId'
+      path: '/accounts/$accountId'
+      fullPath: '/dashboard/accounts/$accountId'
+      preLoaderRoute: typeof DashboardAccountsAccountIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminAccountsRoute: typeof AdminAccountsRoute
+  AdminChallengesRoute: typeof AdminChallengesRoute
+  AdminPayoutsRoute: typeof AdminPayoutsRoute
+  AdminSupportRoute: typeof AdminSupportRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminTradersTraderIdRoute: typeof AdminTradersTraderIdRoute
+  AdminTradersIndexRoute: typeof AdminTradersIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAccountsRoute: AdminAccountsRoute,
+  AdminChallengesRoute: AdminChallengesRoute,
+  AdminPayoutsRoute: AdminPayoutsRoute,
+  AdminSupportRoute: AdminSupportRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminTradersTraderIdRoute: AdminTradersTraderIdRoute,
+  AdminTradersIndexRoute: AdminTradersIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface DashboardRouteChildren {
+  DashboardCertificatesRoute: typeof DashboardCertificatesRoute
+  DashboardHistoryRoute: typeof DashboardHistoryRoute
+  DashboardObjectivesRoute: typeof DashboardObjectivesRoute
+  DashboardPayoutsRoute: typeof DashboardPayoutsRoute
+  DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardAccountsAccountIdRoute: typeof DashboardAccountsAccountIdRoute
+  DashboardAccountsIndexRoute: typeof DashboardAccountsIndexRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardCertificatesRoute: DashboardCertificatesRoute,
+  DashboardHistoryRoute: DashboardHistoryRoute,
+  DashboardObjectivesRoute: DashboardObjectivesRoute,
+  DashboardPayoutsRoute: DashboardPayoutsRoute,
+  DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+  DashboardAccountsAccountIdRoute: DashboardAccountsAccountIdRoute,
+  DashboardAccountsIndexRoute: DashboardAccountsIndexRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AdminRoute: AdminRouteWithChildren,
+  ChallengesRoute: ChallengesRoute,
+  CheckoutRoute: CheckoutRoute,
+  ContactRoute: ContactRoute,
+  DashboardRoute: DashboardRouteWithChildren,
+  FaqRoute: FaqRoute,
+  HowItWorksRoute: HowItWorksRoute,
+  LoginRoute: LoginRoute,
+  RegisterRoute: RegisterRoute,
+  TradingRoute: TradingRoute,
+  LegalSlugRoute: LegalSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
