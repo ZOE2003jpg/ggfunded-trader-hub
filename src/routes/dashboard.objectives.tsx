@@ -4,7 +4,7 @@ import { Target } from "lucide-react";
 import { AccountPicker, ObjectiveMeters } from "@/components/dashboard/parts";
 import { AccountStatusBadge, EmptyState, PageHeader, Panel } from "@/components/shared/ui";
 import { pct, usd } from "@/lib/format";
-import { accountObjectives, getPlan, stageLabels, timeLimitLabel } from "@/lib/rules";
+import { accountObjectives, getPlan, modelTargets, stageLabels, timeLimitLabel } from "@/lib/rules";
 import { pageHead } from "@/lib/seo";
 import { accountSearch } from "@/lib/validation";
 import { useAppState, useMyAccounts } from "@/store/app-state";

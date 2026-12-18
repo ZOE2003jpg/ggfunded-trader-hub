@@ -41,3 +41,12 @@ Frontend only. Mock data and frontend state. See HANDOFF.md for every decision a
 - [ ] Original logo and eagle PNG files (header currently shows a stand-in made from the tab icon)
 - [ ] Confirm or change the proposed values: fees for $10K–$200K, reward cycle and methods, refund window, leverage
 - [ ] Public contact email and social accounts; lawyer review of the legal pages
+
+## Challenge types and multi-account orders (Dec 2026)
+- [x] Looping film clip behind the home hero (public/media/ggfunded-hero-film.mp4)
+- [x] One-Step, Two-Step and Instant Funding in config, fees, rules and tests
+- [x] Account picker and checkout: challenge type, up to 5 accounts per order
+- [x] Google button on sign in and sign up (demo; real sign-in is wired on the owner's backend)
+- [ ] Show the three challenge types on the home, challenges and how-it-works pages (ModelCards is built, not placed yet)
+- [ ] Pricing and comparison tables per challenge type; FAQ answers for One-Step, Instant Funding and multi-account orders
+- [ ] Browser check of the new picker, checkout and Google button

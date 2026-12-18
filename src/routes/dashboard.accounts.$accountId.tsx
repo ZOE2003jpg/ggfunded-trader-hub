@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getInstrument } from "@/data/market";
 import { positionsForAccount, tradesForAccount, tradeStats, type OpenPosition } from "@/data/trades";
 import { fmtDate, fmtDateTime, fmtPrice, pct, signedUsd, sizeLabel, usd } from "@/lib/format";
-import { accountObjectives, challengeFee, getPlan, paymentBreakdown, stageLabels, statusLabels } from "@/lib/rules";
+import { accountObjectives, challengeFee, getModel, getPlan, paymentBreakdown, stageLabels, statusLabels } from "@/lib/rules";
 import { pageHead } from "@/lib/seo";
 import { useAppState, useMyAccounts } from "@/store/app-state";
 
