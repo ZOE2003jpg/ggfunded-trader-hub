@@ -6,7 +6,7 @@ import { initialAccounts } from "@/data/accounts";
 import { initialPayouts } from "@/data/payouts";
 import { initialTickets } from "@/data/tickets";
 import { DEMO_TRADER_ID } from "@/data/traders";
-import type { AccountStatus, ChallengeConfig, Payout, PayoutStatus, PlanId, Session, Ticket, TicketStatus, TradingAccount } from "@/types";
+import type { AccountStatus, ChallengeConfig, ModelId, Payout, PayoutStatus, PlanId, Session, Ticket, TicketStatus, TradingAccount } from "@/types";
 
 /**
  * Frontend-only app state. Everything here lives in memory and resets on reload
@@ -22,7 +22,8 @@ interface AppState {
   resetConfig: () => void;
   accounts: TradingAccount[];
   setAccountStatus: (id: string, status: AccountStatus) => void;
-  addDemoAccount: (planId: PlanId, size: number, payLater: boolean) => TradingAccount;
+  /** One order can hold several accounts. Instant funding accounts start funded. */
+  addDemoAccounts: (order: { planId: PlanId; modelId: ModelId; size: number; payLater: boolean; quantity: number }) => TradingAccount[];
   payouts: Payout[];
   setPayoutStatus: (id: string, status: PayoutStatus) => void;
   requestPayout: (accountId: string, amount: number) => void;
@@ -70,25 +71,29 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       resetConfig: () => setConfig(defaultChallengeConfig),
       accounts,
       setAccountStatus: (id, status) => setAccounts((list) => list.map((a) => (a.id === id ? { ...a, status } : a))),
-      addDemoAccount: (planId, size, payLater) => {
-        const n = 500400 + accounts.length;
-        const account: TradingAccount = {
-          id: `acc-${n}`,
-          number: `GG-${n}`,
-          traderId: DEMO_TRADER_ID,
-          planId,
-          size,
-          stage: "phase1",
-          status: "active",
-          balance: size,
-          equity: size,
-          todayPnl: 0,
-          tradingDays: 0,
-          createdAt: MOCK_NOW,
-          payLater,
-        };
-        setAccounts((list) => [account, ...list]);
-        return account;
+      addDemoAccounts: ({ planId, modelId, size, payLater, quantity }) => {
+        const instant = modelId === "instant";
+        const added = Array.from({ length: quantity }, (_, i): TradingAccount => {
+          const n = 500400 + accounts.length + i;
+          return {
+            id: `acc-${n}`,
+            number: `GG-${n}`,
+            traderId: DEMO_TRADER_ID,
+            planId,
+            modelId,
+            size,
+            stage: instant ? "funded" : "phase1",
+            status: instant ? "funded" : "active",
+            balance: size,
+            equity: size,
+            todayPnl: 0,
+            tradingDays: 0,
+            createdAt: MOCK_NOW,
+            payLater,
+          };
+        });
+        setAccounts((list) => [...added, ...list]);
+        return added;
       },
       payouts,
       setPayoutStatus: (id, status) =>

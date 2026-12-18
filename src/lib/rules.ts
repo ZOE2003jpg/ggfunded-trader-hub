@@ -1,4 +1,4 @@
-import type { AccountStage, AccountStatus, ChallengeConfig, PlanId, TradingAccount } from "@/types";
+import type { AccountStage, AccountStatus, ChallengeConfig, ModelId, PlanId, TradingAccount } from "@/types";
 
 /** Pure rule calculations. Everything the UI shows about fees and objectives is derived here. */
 
@@ -8,12 +8,35 @@ export function getPlan(config: ChallengeConfig, planId: PlanId) {
   return plan;
 }
 
-/** Fee for a plan at a size, or null when that size has no approved price. */
-export function challengeFee(config: ChallengeConfig, planId: PlanId, size: number): number | null {
+export function getModel(config: ChallengeConfig, modelId: ModelId = "two-step") {
+  const model = config.models.find((m) => m.id === modelId);
+  if (!model) throw new Error(`Unknown model: ${modelId}`);
+  return model;
+}
+
+/** Profit target of each phase for a model. Empty for instant funding. */
+export function modelTargets(config: ChallengeConfig, modelId: ModelId = "two-step"): number[] {
+  return getModel(config, modelId).targetsPct ?? [config.rules.phase1TargetPct, config.rules.phase2TargetPct];
+}
+
+/** Fee for a plan at a size and model, or null when that size is not on sale. */
+export function challengeFee(config: ChallengeConfig, planId: PlanId, size: number, modelId: ModelId = "two-step"): number | null {
   const entry = config.sizes.find((s) => s.size === size);
   if (!entry || !entry.priced) return null;
-  if (size === 5000) return getPlan(config, planId).feeUsd5k;
-  return entry.fees?.[planId] ?? null;
+  const base = size === 5000 ? getPlan(config, planId).feeUsd5k : (entry.fees?.[planId] ?? null);
+  return base === null ? null : Math.round(base * getModel(config, modelId).feeMultiplier);
+}
+
+/** Lowest fee for a model across plans and sizes on sale. */
+export function modelFromFee(config: ChallengeConfig, modelId: ModelId): number {
+  const fees = config.sizes.flatMap((s) => config.plans.map((p) => challengeFee(config, p.id, s.size, modelId))).filter((f): f is number => f !== null);
+  return fees.length ? Math.min(...fees) : 0;
+}
+
+/** How many accounts an order may hold: a whole number from 1 to the configured maximum. */
+export function clampQuantity(config: ChallengeConfig, quantity: number | undefined): number {
+  if (quantity === undefined || !Number.isFinite(quantity)) return 1;
+  return Math.max(1, Math.min(config.maxAccountsPerOrder, Math.floor(quantity)));
 }
 
 /** Lowest fee across every plan and size on sale. */
@@ -31,16 +54,18 @@ export interface PaymentBreakdown {
   total: number;
 }
 
-/** Pay Later: activation fee now, the rest of the fee after passing. */
-export function paymentBreakdown(config: ChallengeConfig, fee: number, payLater: boolean): PaymentBreakdown {
-  if (!payLater) return { dueNow: fee, dueAfterPassing: 0, total: fee };
-  const dueNow = Math.min(config.payLater.activationFeeUsd, fee);
-  return { dueNow, dueAfterPassing: fee - dueNow, total: fee };
+/** Pay Later: activation fee now, the rest of the fee after passing. Charged per account in the order. */
+export function paymentBreakdown(config: ChallengeConfig, fee: number, payLater: boolean, quantity = 1): PaymentBreakdown {
+  const total = fee * quantity;
+  if (!payLater) return { dueNow: total, dueAfterPassing: 0, total };
+  const dueNow = Math.min(config.payLater.activationFeeUsd, fee) * quantity;
+  return { dueNow, dueAfterPassing: total - dueNow, total };
 }
 
-export function targetPctForStage(config: ChallengeConfig, stage: AccountStage): number | null {
-  if (stage === "phase1") return config.rules.phase1TargetPct;
-  if (stage === "phase2") return config.rules.phase2TargetPct;
+export function targetPctForStage(config: ChallengeConfig, stage: AccountStage, modelId: ModelId = "two-step"): number | null {
+  const targets = modelTargets(config, modelId);
+  if (stage === "phase1") return targets[0] ?? null;
+  if (stage === "phase2") return targets[1] ?? null;
   return null;
 }
 
@@ -74,7 +99,7 @@ export function accountObjectives(config: ChallengeConfig, account: TradingAccou
   const maxLimit = (start * plan.maxDrawdownPct) / 100;
   const maxUsed = Math.max(0, start - account.equity);
 
-  const targetPct = targetPctForStage(config, account.stage);
+  const targetPct = targetPctForStage(config, account.stage, account.modelId);
   let profit: AccountObjectives["profit"] = null;
   if (targetPct !== null) {
     const limit = (start * targetPct) / 100;

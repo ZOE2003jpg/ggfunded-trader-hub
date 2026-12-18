@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -11,16 +11,16 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { pct, sizeLabel, usd } from "@/lib/format";
-import { challengeFee, paymentBreakdown } from "@/lib/rules";
+import { challengeFee, clampQuantity, modelTargets, paymentBreakdown } from "@/lib/rules";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { fieldErrors } from "@/lib/validation";
 import { checkoutService } from "@/services";
 import { useAppState } from "@/store/app-state";
-import type { PlanId } from "@/types";
+import type { ModelId, PlanId } from "@/types";
 
 export const Route = createFileRoute("/checkout")({
-  validateSearch: z.object({ plan: z.string().optional().catch(undefined), size: z.number().optional().catch(undefined), pay: z.string().optional().catch(undefined) }),
+  validateSearch: z.object({ model: z.string().optional().catch(undefined), qty: z.number().optional().catch(undefined), plan: z.string().optional().catch(undefined), size: z.number().optional().catch(undefined), pay: z.string().optional().catch(undefined) }),
   head: () => pageHead("Checkout", "Demo checkout for a GGFUNDED challenge. No payment is taken."),
   component: Checkout,
 });
@@ -33,24 +33,27 @@ const schema = z.object({
 });
 
 function Checkout() {
-  const { config, session, addDemoAccount } = useAppState();
+  const { config, session, addDemoAccounts } = useAppState();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const size = config.sizes.find((s) => s.priced && s.size === search.size)?.size ?? 5000;
   const plan = config.plans.find((p) => p.id === search.plan) ?? config.plans[0];
-  const payLater = search.pay === "later";
+  const model = config.models.find((m) => m.id === search.model) ?? config.models.find((m) => m.id === "two-step") ?? config.models[0];
+  const quantity = clampQuantity(config, search.qty);
+  const payLater = search.pay === "later" && Boolean(model?.payLater);
 
   const [form, setForm] = useState({ name: "", email: "", country: "", terms: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ orderRef: string; account: string; planName: string; dueNow: number; dueLater: number } | null>(null);
+  const [done, setDone] = useState<{ orderRef: string; accounts: string[]; title: string; dueLater: number } | null>(null);
 
-  if (!plan) return null;
-  const fee = challengeFee(config, plan.id, size);
+  if (!plan || !model) return null;
+  const fee = challengeFee(config, plan.id, size, model.id);
   if (fee === null) return null;
-  const pay = paymentBreakdown(config, fee, payLater);
+  const pay = paymentBreakdown(config, fee, payLater, quantity);
+  const isChallenge = modelTargets(config, model.id).length > 0;
 
-  const setSearch = (next: { plan?: PlanId; size?: number; pay?: "later" | undefined }) =>
+  const setSearch = (next: { model?: ModelId; qty?: number; plan?: PlanId; size?: number; pay?: "later" | undefined }) =>
     navigate({ to: ".", search: (prev) => ({ ...prev, ...next }), replace: true, resetScroll: false });
 
   const submit = async (e: FormEvent) => {
@@ -63,9 +66,9 @@ function Checkout() {
     setErrors({});
     setBusy(true);
     try {
-      const { orderRef } = await checkoutService.placeOrder({ planId: plan.id, size, payLater, name: parsed.data.name, email: parsed.data.email, country: parsed.data.country });
-      const account = addDemoAccount(plan.id, size, payLater);
-      setDone({ orderRef, account: account.number, planName: plan.name, dueNow: pay.dueNow, dueLater: pay.dueAfterPassing });
+      const { orderRef } = await checkoutService.placeOrder({ planId: plan.id, modelId: model.id, size, quantity, payLater, name: parsed.data.name, email: parsed.data.email, country: parsed.data.country });
+      const added = addDemoAccounts({ planId: plan.id, modelId: model.id, size, payLater, quantity });
+      setDone({ orderRef, accounts: added.map((a) => a.number), title: `${quantity > 1 ? `${quantity} × ` : ""}${plan.name} ${sizeLabel(size)} ${model.name}`, dueLater: pay.dueAfterPassing });
       toast.success("Demo order placed. No payment was taken.");
       window.scrollTo({ top: 0 });
     } catch {
@@ -83,12 +86,12 @@ function Checkout() {
             <CheckCircle2 className="mx-auto size-12 text-success" />
             <h1 className="mt-4 text-3xl font-semibold">Demo order confirmed</h1>
             <p className="mt-2 text-muted-foreground">
-              Your {done.planName} {sizeLabel(size)} challenge has been added to the demo dashboard.
+              {done.title} {done.accounts.length > 1 ? "accounts have" : "account has"} been added to the demo dashboard.
             </p>
             <dl className="mt-6 grid gap-px overflow-hidden rounded-lg border border-border bg-border text-left sm:grid-cols-2">
               {[
                 ["Order reference", done.orderRef],
-                ["Trading account", done.account],
+                [done.accounts.length > 1 ? "Trading accounts" : "Trading account", done.accounts.join(", ")],
                 ["Charged today", `${usd(0)} (demo)`],
                 ["Balance after passing", done.dueLater > 0 ? usd(done.dueLater) : "None"],
               ].map(([k, v]) => (
@@ -131,14 +134,28 @@ function Checkout() {
             <strong className="font-semibold">Demo checkout — no payment is taken.</strong> There are no card fields and nothing is charged.
           </Note>
 
-          <Panel title="1. Plan">
+          <Panel title="1. Challenge type">
+            <div role="radiogroup" aria-label="Challenge type" className="grid gap-3 sm:grid-cols-3">
+              {config.models.map((m) => {
+                const on = m.id === model.id;
+                return (
+                  <button key={m.id} type="button" role="radio" aria-checked={on} onClick={() => setSearch({ model: m.id })} className={cn(option, "flex-col gap-1", on ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
+                    <span className="font-display font-semibold">{m.name}</span>
+                    <span className="text-xs text-muted-foreground">{m.tagline}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Panel>
+
+          <Panel title="2. Plan">
             <div role="radiogroup" aria-label="Plan" className="grid gap-3 sm:grid-cols-3">
               {config.plans.map((p) => {
                 const on = p.id === plan.id;
                 return (
                   <button key={p.id} type="button" role="radio" aria-checked={on} onClick={() => setSearch({ plan: p.id })} className={cn(option, "flex-col gap-1", on ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
                     <span className="font-display font-semibold">{p.name}</span>
-                    <span className="tabular text-sm">{usd(challengeFee(config, p.id, size) ?? fee, 0)}</span>
+                    <span className="tabular text-sm">{usd(challengeFee(config, p.id, size, model.id) ?? fee, 0)}</span>
                     <span className="text-xs text-muted-foreground">
                       {pct(p.dailyDrawdownPct, 0)} daily · {pct(p.maxDrawdownPct, 0)} max
                     </span>
@@ -148,7 +165,7 @@ function Checkout() {
             </div>
           </Panel>
 
-          <Panel title="2. Account size">
+          <Panel title="3. Account size">
             <div role="radiogroup" aria-label="Account size" className="flex flex-wrap gap-2">
               {config.sizes
                 .filter((s) => s.priced)
@@ -163,11 +180,28 @@ function Checkout() {
             </div>
           </Panel>
 
-          <Panel title="3. Payment option">
+          <Panel title="4. Number of accounts">
+            <div className="flex flex-wrap items-center gap-4">
+              <div role="group" aria-label="Number of accounts" className="inline-flex items-center gap-1 rounded-lg border border-border p-1">
+                <button type="button" aria-label="Remove one account" disabled={quantity <= 1} onClick={() => setSearch({ qty: quantity - 1 })} className="grid size-9 place-items-center rounded-md transition-colors hover:bg-surface-2 disabled:opacity-40">
+                  <Minus className="size-4" />
+                </button>
+                <span aria-live="polite" className="tabular w-8 text-center font-display text-lg font-semibold">{quantity}</span>
+                <button type="button" aria-label="Add one account" disabled={quantity >= config.maxAccountsPerOrder} onClick={() => setSearch({ qty: quantity + 1 })} className="grid size-9 place-items-center rounded-md transition-colors hover:bg-surface-2 disabled:opacity-40">
+                  <Plus className="size-4" />
+                </button>
+              </div>
+              <p className="text-sm text-muted-foreground">Buy up to {config.maxAccountsPerOrder} identical accounts in one order. Each one is tracked on its own.</p>
+            </div>
+          </Panel>
+
+          <Panel title="5. Payment option">
             <div role="radiogroup" aria-label="Payment option" className="grid gap-3 sm:grid-cols-2">
               {[
-                { later: false, title: "Pay in full", body: `${usd(fee)} today. Nothing further is due.` },
-                { later: true, title: "Pay Later", body: `${usd(paymentBreakdown(config, fee, true).dueNow)} non-refundable activation fee today. ${usd(paymentBreakdown(config, fee, true).dueAfterPassing)} balance due only after you pass.` },
+                { later: false, title: "Pay in full", body: `${usd(fee * quantity)} today. Nothing further is due.` },
+                ...(model.payLater
+                  ? [{ later: true, title: "Pay Later", body: `${usd(paymentBreakdown(config, fee, true, quantity).dueNow)} non-refundable activation fee today. ${usd(paymentBreakdown(config, fee, true, quantity).dueAfterPassing)} balance due only after you pass.` }]
+                  : []),
               ].map((o) => {
                 const on = o.later === payLater;
                 return (
@@ -183,7 +217,7 @@ function Checkout() {
             </div>
           </Panel>
 
-          <Panel title="4. Your details">
+          <Panel title="6. Your details">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="name" label="Full name" error={errors["name"]}>
                 <Input {...input("name")} autoComplete="name" />
@@ -227,10 +261,11 @@ function Checkout() {
             <dl className="space-y-3 text-sm">
               {[
                 ["Plan", plan.name],
-                ["Account", `${sizeLabel(size)} · ${config.rules.challengeType}`],
+                ["Account", `${sizeLabel(size)} · ${model.name}`],
                 ["Daily drawdown", pct(plan.dailyDrawdownPct, 0)],
                 ["Maximum drawdown", pct(plan.maxDrawdownPct, 0)],
-                ["Challenge fee", usd(fee)],
+                [isChallenge ? "Challenge fee" : "Account fee", usd(fee)],
+                ["Accounts", String(quantity)],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4">
                   <dt className="text-muted-foreground">{k}</dt>

@@ -70,8 +70,7 @@ function Objectives() {
           <Panel title="Rules for this account">
             <dl className="space-y-3 text-sm">
               {[
-                ["Phase 1 target", `${pct(r.phase1TargetPct, 0)} (${usd((account.size * r.phase1TargetPct) / 100, 0)})`],
-                ["Phase 2 target", `${pct(r.phase2TargetPct, 0)} (${usd((account.size * r.phase2TargetPct) / 100, 0)})`],
+                ...modelTargets(config, account.modelId).map((t, i) => [`Phase ${i + 1} target`, `${pct(t, 0)} (${usd((account.size * t) / 100, 0)})`]),
                 ["Daily drawdown", `${pct(plan.dailyDrawdownPct, 0)} (${usd(o.dailyLoss.limit, 0)})`],
                 ["Maximum drawdown", `${pct(plan.maxDrawdownPct, 0)} (${usd(o.maxLoss.limit, 0)})`],
                 ["Minimum trading days", `${r.minTradingDays} per phase`],

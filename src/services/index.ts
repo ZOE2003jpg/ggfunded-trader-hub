@@ -7,13 +7,15 @@
  * objects) — pages and components should not need to change.
  */
 import { generateCandles, getInstrument, type TimeframeId } from "@/data/market";
-import type { Candle, PlanId, Role, Session } from "@/types";
+import type { Candle, ModelId, PlanId, Role, Session } from "@/types";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export interface AuthService {
   signIn(input: { email: string; password: string; role: Role }): Promise<Session>;
   register(input: { name: string; email: string; password: string }): Promise<Session>;
+  /** Real version: start Google OAuth on the backend and return the session it issues. */
+  signInWithGoogle(): Promise<Session>;
 }
 
 /** MOCK: accepts any well-formed credentials. No account is created anywhere. */
@@ -26,11 +28,17 @@ export const authService: AuthService = {
     await wait(600);
     return { role: "trader", name, email };
   },
+  async signInWithGoogle() {
+    await wait(500);
+    return { role: "trader", name: "Alex Morgan", email: "alex.morgan@gmail.com" };
+  },
 };
 
 export interface CheckoutInput {
   planId: PlanId;
+  modelId: ModelId;
   size: number;
+  quantity: number;
   payLater: boolean;
   name: string;
   email: string;

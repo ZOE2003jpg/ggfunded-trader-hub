@@ -231,3 +231,13 @@
     animation: hero-float 6s ease-in-out infinite;
   }
 }
+
+/* Google sign-in button, dark theme. Colours are fixed by Google's branding guidelines. */
+@utility btn-google {
+  background-color: #131314;
+  border: 1px solid #8e918f;
+  color: #e3e3e3;
+  &:hover {
+    opacity: 0.9;
+  }
+}

@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Field } from "@/components/shared/form";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,18 @@ function Register() {
     }
   };
 
+  const google = async () => {
+    setBusy(true);
+    try {
+      signIn(await authService.signInWithGoogle());
+      toast.success("Signed up with Google (demo)");
+      await navigate({ to: "/dashboard" });
+    } catch {
+      toast.error("Google sign-up failed. Please try again.");
+      setBusy(false);
+    }
+  };
+
   const text = (id: "name" | "email" | "password" | "confirm", type: string, autoComplete: string) => (
     <Input id={id} type={type} autoComplete={autoComplete} value={form[id]} onChange={(e) => setForm({ ...form, [id]: e.target.value })} aria-invalid={Boolean(errors[id])} />
   );
@@ -73,6 +86,10 @@ function Register() {
         </>
       }
     >
+      <div className="mb-5 space-y-5">
+        <GoogleButton label="Sign up with Google" busy={busy} onClick={google} />
+        <OrDivider />
+      </div>
       <form onSubmit={submit} noValidate className="space-y-4">
         <Field id="name" label="Full name" error={errors["name"]}>{text("name", "text", "name")}</Field>
         <Field id="email" label="Email address" error={errors["email"]}>{text("email", "email", "email")}</Field>

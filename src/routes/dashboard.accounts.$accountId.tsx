@@ -48,7 +48,7 @@ function AccountDetails() {
   const trades = tradesForAccount(account);
   const positions = positionsForAccount(account);
   const stats = tradeStats(trades);
-  const fee = challengeFee(config, account.planId, account.size);
+  const fee = challengeFee(config, account.planId, account.size, account.modelId);
   const balanceDue = fee !== null && account.payLater ? paymentBreakdown(config, fee, true).dueAfterPassing : 0;
 
   const days = [...new Set(trades.map((t) => t.closedAt.slice(0, 10)))];
@@ -68,7 +68,7 @@ function AccountDetails() {
           <ArrowLeft /> My accounts
         </Link>
       </Button>
-      <PageHeader title={account.number} description={`${plan.name} ${sizeLabel(account.size)} · ${config.rules.challengeType} · ${stageLabels[account.stage]}`} actions={<AccountStatusBadge status={account.status} />} />
+      <PageHeader title={account.number} description={`${plan.name} ${sizeLabel(account.size)} · ${getModel(config, account.modelId).name} · ${stageLabels[account.stage]}`} actions={<AccountStatusBadge status={account.status} />} />
 
       {account.status === "payment_required" && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-orange/40 bg-orange/10 p-5">

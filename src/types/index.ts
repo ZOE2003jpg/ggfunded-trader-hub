@@ -18,6 +18,21 @@ export interface AccountSize {
   fees?: Record<PlanId, number>;
 }
 
+export type ModelId = "one-step" | "two-step" | "instant";
+
+/** A way to get funded: one-step challenge, two-step challenge or instant funding. */
+export interface ChallengeModel {
+  id: ModelId;
+  name: string;
+  tagline: string;
+  /** Profit target per phase. null = the two-step targets in rules; [] = no challenge, funded from day one. */
+  targetsPct: number[] | null;
+  /** Fee = the two-step fee for the plan and size, times this, rounded to the dollar. */
+  feeMultiplier: number;
+  /** Pay Later needs a challenge to pass, so instant funding has none. */
+  payLater: boolean;
+}
+
 export interface ChallengeRules {
   challengeType: string;
   phase1TargetPct: number;
@@ -43,10 +58,13 @@ export interface PayLaterConfig {
 }
 
 export interface ChallengeConfig {
+  models: ChallengeModel[];
   plans: ChallengePlan[];
   sizes: AccountSize[];
   rules: ChallengeRules;
   payLater: PayLaterConfig;
+  /** Most accounts one order can hold. */
+  maxAccountsPerOrder: number;
 }
 
 export type AccountStatus =
@@ -91,6 +109,8 @@ export interface TradingAccount {
   number: string;
   traderId: string;
   planId: PlanId;
+  /** Missing = two-step. */
+  modelId?: ModelId;
   size: number;
   stage: AccountStage;
   status: AccountStatus;

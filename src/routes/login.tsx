@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Field } from "@/components/shared/form";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,18 @@ function Login() {
     }
   };
 
+  const google = async () => {
+    setBusy(true);
+    try {
+      signIn(await authService.signInWithGoogle());
+      toast.success("Signed in with Google (demo)");
+      await navigate({ to: "/dashboard" });
+    } catch {
+      toast.error("Google sign-in failed. Please try again.");
+      setBusy(false);
+    }
+  };
+
   return (
     <AuthShell
       title="Sign in"
@@ -66,6 +79,10 @@ function Login() {
         </>
       }
     >
+      <div className="mb-5 space-y-5">
+        <GoogleButton label="Sign in with Google" busy={busy} onClick={google} />
+        <OrDivider />
+      </div>
       <form onSubmit={submit} noValidate className="space-y-4">
         <div role="radiogroup" aria-label="Sign in as" className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-background/60 p-1">
           {(["trader", "admin"] as const).map((r) => (

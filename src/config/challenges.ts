@@ -5,10 +5,17 @@ import type { ChallengeConfig } from "@/types";
  * The admin "Challenges" screen edits a copy of this in frontend state only.
  *
  * OWNER-APPROVED: $5,000 Two-Step pricing for ALPHA / DELTA / OMEGA and their drawdown limits.
+ * OWNER-REQUESTED Dec 2026: One-Step and Instant Funding next to Two-Step, and several accounts per order;
+ * their targets and fee multipliers below were proposed by the builder for the owner to adjust.
  * PROPOSED (set so every page is complete; owner to confirm or change here): fees for $10K–$200K,
  * no time limit, leverage, news / weekend / EA permissions, reward cycle and reward methods.
  */
 export const defaultChallengeConfig: ChallengeConfig = {
+  models: [
+    { id: "one-step", name: "One-Step", tagline: "One phase, one target. The quickest challenge.", targetsPct: [10], feeMultiplier: 1.2, payLater: true },
+    { id: "two-step", name: "Two-Step", tagline: "Two phases with lower targets and the lowest fee.", targetsPct: null, feeMultiplier: 1, payLater: true },
+    { id: "instant", name: "Instant Funding", tagline: "Skip the challenge. Funded from your first trade.", targetsPct: [], feeMultiplier: 4, payLater: false },
+  ],
   plans: [
     {
       id: "alpha",
@@ -64,4 +71,5 @@ export const defaultChallengeConfig: ChallengeConfig = {
   payLater: {
     activationFeeUsd: 5,
   },
+  maxAccountsPerOrder: 5,
 };

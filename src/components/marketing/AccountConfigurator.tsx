@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Minus, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { pct, sizeLabel, usd0 } from "@/lib/format";
-import { allowed, challengeFee, paymentBreakdown, timeLimitLabel } from "@/lib/rules";
+import { challengeFee, clampQuantity, modelTargets, paymentBreakdown, timeLimitLabel } from "@/lib/rules";
 import { cn } from "@/lib/utils";
 import { useAppState } from "@/store/app-state";
-import type { PlanId } from "@/types";
+import type { ModelId, PlanId } from "@/types";
 
 const label = "text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground";
 const chip = (on: boolean) =>
@@ -17,26 +17,33 @@ const chip = (on: boolean) =>
   );
 
 /**
- * "Choose your account" builder: plan, size and payment on the left, live rules and price on the right.
+ * "Choose your account" builder: challenge type, plan, size, quantity and payment on the left, live rules and price on the right.
  * Size and payment are controlled so a page can keep them in the URL.
  */
 export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { size: number; payLater: boolean; onSize: (size: number) => void; onPayLater: (payLater: boolean) => void }) {
   const { config } = useAppState();
   const [planId, setPlanId] = useState<PlanId>("delta");
+  const [modelId, setModelId] = useState<ModelId>("two-step");
+  const [quantity, setQuantity] = useState(1);
   const plan = config.plans.find((p) => p.id === planId) ?? config.plans[0];
   if (!plan) return null;
 
+  const model = config.models.find((m) => m.id === modelId) ?? config.models[0];
+  if (!model) return null;
+
   const r = config.rules;
-  const fee = challengeFee(config, plan.id, size);
-  const pay = fee === null ? null : paymentBreakdown(config, fee, payLater);
+  const targets = modelTargets(config, model.id);
+  const later = payLater && model.payLater;
+  const fee = challengeFee(config, plan.id, size, model.id);
+  const pay = fee === null ? null : paymentBreakdown(config, fee, later, quantity);
+  const perPhase = targets.length > 1 ? " per phase" : "";
   const money = (p: number) => usd0((size * p) / 100);
 
   const challengeRules: [string, string][] = [
-    ["Profit Target Phase 1", pct(r.phase1TargetPct, 0)],
-    ["Profit Target Phase 2", pct(r.phase2TargetPct, 0)],
+    ...(targets.length ? targets.map((t, i): [string, string] => [targets.length > 1 ? `Profit Target Phase ${i + 1}` : "Profit Target", pct(t, 0)]) : ([["Profit Target", "None"]] as [string, string][])),
     ["Max Daily Loss", `${pct(plan.dailyDrawdownPct, 0)} · ${money(plan.dailyDrawdownPct)}`],
     ["Max Loss", `${pct(plan.maxDrawdownPct, 0)} · ${money(plan.maxDrawdownPct)}`],
-    ["Min Trading Days", `${r.minTradingDays} per phase`],
+    ["Min Trading Days", targets.length ? `${r.minTradingDays}${perPhase}` : "None"],
     ["Time Limit", timeLimitLabel(config)],
     ["Leverage", r.leverage],
   ];
@@ -55,8 +62,20 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
       <div className="grid lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-8 p-6 sm:p-9">
           <div>
-            <p className={label}>Model</p>
-            <div role="group" aria-label="Model" className="mt-3 grid gap-3 sm:grid-cols-3">
+            <p className={label}>Challenge type</p>
+            <div role="group" aria-label="Challenge type" className="mt-3 grid gap-3 sm:grid-cols-3">
+              {config.models.map((m) => (
+                <button key={m.id} type="button" aria-pressed={m.id === model.id} onClick={() => setModelId(m.id)} className={chip(m.id === model.id)}>
+                  <span className="font-display text-lg font-bold">{m.name}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{m.tagline}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className={label}>Plan</p>
+            <div role="group" aria-label="Plan" className="mt-3 grid gap-3 sm:grid-cols-3">
               {config.plans.map((p) => (
                 <button key={p.id} type="button" aria-pressed={p.id === plan.id} onClick={() => setPlanId(p.id)} className={chip(p.id === plan.id)}>
                   <span className="flex items-center justify-between gap-2">
@@ -78,7 +97,7 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
                 {config.sizes.filter((s) => s.priced).map((s) => (
                   <button key={s.size} type="button" aria-pressed={s.size === size} onClick={() => onSize(s.size)} className={cn(chip(s.size === size), "px-3.5 py-2.5")}>
                     <span className="block font-display font-bold">{sizeLabel(s.size)}</span>
-                    <span className="tabular block text-[11px] text-muted-foreground">{(() => { const f = challengeFee(config, plan.id, s.size); return f === null ? "—" : usd0(f); })()}</span>
+                    <span className="tabular block text-[11px] text-muted-foreground">{(() => { const f = challengeFee(config, plan.id, s.size, model.id); return f === null ? "—" : usd0(f); })()}</span>
                   </button>
                 ))}
               </div>
@@ -86,18 +105,20 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
             <div>
               <p className={label}>Payment</p>
               <div role="group" aria-label="Payment option" className="mt-3 inline-flex rounded-full border border-border bg-background/40 p-1">
-                {[false, true].map((later) => (
+                {[false, true].map((opt) => (
                   <button
-                    key={String(later)}
+                    key={String(opt)}
                     type="button"
-                    aria-pressed={later === payLater}
-                    onClick={() => onPayLater(later)}
-                    className={cn("rounded-full px-4 py-2 text-sm font-medium transition-colors", later === payLater ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
+                    aria-pressed={opt === later}
+                    disabled={opt && !model.payLater}
+                    onClick={() => onPayLater(opt)}
+                    className={cn("rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40", opt === later ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
                   >
-                    {later ? "Pay Later" : "Pay in full"}
+                    {opt ? "Pay Later" : "Pay in full"}
                   </button>
                 ))}
               </div>
+              {!model.payLater && <p className="mt-2 max-w-44 text-xs text-muted-foreground">Pay Later is for challenges. {model.name} is paid in full.</p>}
             </div>
           </div>
 
@@ -120,7 +141,7 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
           <div className="grid gap-6 md:grid-cols-2">
             {(
               [
-                ["Challenge rules", challengeRules],
+                [targets.length ? "Challenge rules" : "Account rules", challengeRules],
                 ["Funded & reward rules", fundedRules],
               ] as const
             ).map(([title, rows]) => (
@@ -144,14 +165,28 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
           <p className="mt-3 font-display text-2xl font-bold">
             {plan.name} {sizeLabel(size)}
           </p>
-          <p className="text-sm text-muted-foreground">{r.challengeType} challenge</p>
+          <p className="text-sm text-muted-foreground">{targets.length ? `${model.name} challenge` : model.name}</p>
+
+          <div className="mt-6 flex items-center justify-between gap-4">
+            <p className={label}>Accounts</p>
+            <div role="group" aria-label="Number of accounts" className="inline-flex items-center gap-1 rounded-full border border-border bg-background/40 p-1">
+              <button type="button" aria-label="Remove one account" disabled={quantity <= 1} onClick={() => setQuantity(clampQuantity(config, quantity - 1))} className="grid size-8 place-items-center rounded-full transition-colors hover:bg-surface-2 disabled:opacity-40">
+                <Minus className="size-4" />
+              </button>
+              <span aria-live="polite" className="tabular w-7 text-center font-display font-bold">{quantity}</span>
+              <button type="button" aria-label="Add one account" disabled={quantity >= config.maxAccountsPerOrder} onClick={() => setQuantity(clampQuantity(config, quantity + 1))} className="grid size-8 place-items-center rounded-full transition-colors hover:bg-surface-2 disabled:opacity-40">
+                <Plus className="size-4" />
+              </button>
+            </div>
+          </div>
 
           <div className="mt-6 border-y border-border py-6">
             {pay ? (
               <>
                 <p className="tabular font-display text-6xl font-extrabold">{usd0(pay.dueNow)}</p>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  {payLater ? `Today. ${usd0(pay.dueAfterPassing)} only after you pass` : `One-time fee · or start for ${usd0(config.payLater.activationFeeUsd)}`}
+                  {later ? `Today. ${usd0(pay.dueAfterPassing)} only after you pass` : model.payLater ? `One-time fee · or start for ${usd0(config.payLater.activationFeeUsd * quantity)}` : "One-time fee"}
+                  {quantity > 1 && ` · ${quantity} accounts`}
                 </p>
               </>
             ) : (
@@ -163,7 +198,7 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
           </div>
 
           <ul className="mt-6 flex-1 space-y-3 text-sm">
-            {[`${r.profitSplitTraderPct}% profit split`, "One-time fee, no recurring costs", "You're not liable for any losses", "Every rule on screen before you buy"].map((t) => (
+            {[`${r.profitSplitTraderPct}% profit split`, "One-time fee, no recurring costs", "You're not liable for any losses", `Up to ${config.maxAccountsPerOrder} accounts in one order`].map((t) => (
               <li key={t} className="flex items-center gap-2.5">
                 <span className="grid size-5 shrink-0 place-items-center rounded-full bg-success/15 text-success">
                   <Check className="size-3" />
@@ -175,7 +210,7 @@ export function AccountConfigurator({ size, payLater, onSize, onPayLater }: { si
 
           {pay ? (
             <Button asChild variant="cta" size="xl" className="mt-8 w-full">
-              <Link to="/checkout" search={payLater ? { plan: plan.id, size, pay: "later" } : { plan: plan.id, size }}>
+              <Link to="/checkout" search={{ model: model.id, plan: plan.id, size, ...(quantity > 1 ? { qty: quantity } : {}), ...(later ? { pay: "later" } : {}) }}>
                 Get Funded <ArrowRight />
               </Link>
             </Button>

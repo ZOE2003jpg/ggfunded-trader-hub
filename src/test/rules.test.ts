@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { defaultChallengeConfig as config } from "@/config/challenges";
-import { accountObjectives, challengeFee, lowestFee, paymentBreakdown, rewardAvailable, timeLimitLabel } from "@/lib/rules";
+import { accountObjectives, challengeFee, clampQuantity, lowestFee, modelTargets, paymentBreakdown, rewardAvailable, timeLimitLabel } from "@/lib/rules";
 import type { TradingAccount } from "@/types";
 
 const account = (over: Partial<TradingAccount>): TradingAccount => ({
@@ -46,6 +46,36 @@ describe("challenge pricing", () => {
   it("Pay Later takes a $5 activation fee now and the balance after passing", () => {
     expect(paymentBreakdown(config, 18, true)).toEqual({ dueNow: 5, dueAfterPassing: 13, total: 18 });
     expect(paymentBreakdown(config, 18, false)).toEqual({ dueNow: 18, dueAfterPassing: 0, total: 18 });
+  });
+});
+
+describe("challenge models", () => {
+  it("One-Step has a single 10% target, Two-Step 8% then 5%, Instant Funding none", () => {
+    expect(modelTargets(config, "one-step")).toEqual([10]);
+    expect(modelTargets(config, "two-step")).toEqual([8, 5]);
+    expect(modelTargets(config, "instant")).toEqual([]);
+  });
+
+  it("prices One-Step at 1.2x and Instant Funding at 4x the Two-Step fee, rounded to the dollar", () => {
+    expect(challengeFee(config, "delta", 5000, "two-step")).toBe(18);
+    expect(challengeFee(config, "delta", 5000, "one-step")).toBe(22);
+    expect(challengeFee(config, "delta", 5000, "instant")).toBe(72);
+  });
+
+  it("a One-Step account is done after one phase", () => {
+    expect(accountObjectives(config, account({ modelId: "one-step", equity: 5250 })).profit).toMatchObject({ limit: 500, progress: 50 });
+    expect(accountObjectives(config, account({ modelId: "one-step", stage: "phase2" })).profit).toBeNull();
+  });
+});
+
+describe("buying several accounts at once", () => {
+  it("allows 1 to 5 accounts per order", () => {
+    expect([undefined, 0, 1, 3, 5, 9, 2.7].map((q) => clampQuantity(config, q))).toEqual([1, 1, 1, 3, 5, 5, 2]);
+  });
+
+  it("charges the fee per account, and the $5 Pay Later activation per account", () => {
+    expect(paymentBreakdown(config, 18, false, 3)).toEqual({ dueNow: 54, dueAfterPassing: 0, total: 54 });
+    expect(paymentBreakdown(config, 18, true, 3)).toEqual({ dueNow: 15, dueAfterPassing: 39, total: 54 });
   });
 });
 
